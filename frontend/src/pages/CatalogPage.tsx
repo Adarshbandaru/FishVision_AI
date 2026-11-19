@@ -74,7 +74,7 @@ export const CatalogPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
             <BookOpen className="w-6 h-6 text-primary" />
-            152 Species Information Catalog
+            200 Species Information Catalog
           </h1>
           <p className="text-xs text-muted mt-0.5">
             Peer-reviewed ecological taxonomy, habitat distribution, and morphological profiles.
@@ -116,7 +116,7 @@ export const CatalogPage: React.FC = () => {
       {loading ? (
         <div className="h-64 flex flex-col items-center justify-center text-muted">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mb-3" />
-          <p className="text-sm font-mono">Indexing 152 species taxonomic database...</p>
+          <p className="text-sm font-mono">Indexing 200 species taxonomic database...</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="h-64 flex flex-col items-center justify-center text-muted">

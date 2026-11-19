@@ -51,11 +51,13 @@ export const BenchmarksPage: React.FC = () => {
   };
 
   const modelSpecs: Record<string, { params: string; inputSize: string; family: string }> = {
-    DINOv2: { params: '86M', inputSize: '518x518', family: 'Self-Supervised Vision Transformer' },
+    DINOv2: { params: '86M', inputSize: '224x224', family: 'Self-Supervised Vision Transformer' },
     'ViT-B/16': { params: '86M', inputSize: '224x224', family: 'Vision Transformer' },
-    'ConvNeXt Tiny': { params: '28M', inputSize: '224x224', family: 'Convolutional Neural Network' },
     'Swin Tiny': { params: '28M', inputSize: '224x224', family: 'Hierarchical Shifted-Window ViT' },
+    'ConvNeXt Tiny': { params: '28M', inputSize: '224x224', family: 'Convolutional Neural Network' },
+    'EfficientNetV2-B0': { params: '7.1M', inputSize: '224x224', family: 'Fused-MBConv Neural Network' },
     MobileNetV3: { params: '5.4M', inputSize: '224x224', family: 'Efficient Convolutional Neural Network' },
+    'MobileNetV3-Large': { params: '5.4M', inputSize: '224x224', family: 'Efficient Convolutional Neural Network' },
   };
 
   return (
@@ -68,7 +70,7 @@ export const BenchmarksPage: React.FC = () => {
             Model Comparison & Benchmark Matrix
           </h1>
           <p className="text-xs text-muted mt-0.5">
-            Frozen evaluation metrics across 5 neural architectures benchmarked on 3,309 held-out test frames.
+            Frozen evaluation metrics across 6 neural architectures benchmarked on 6,182 held-out test frames.
           </p>
         </div>
 
@@ -97,7 +99,7 @@ export const BenchmarksPage: React.FC = () => {
             <div className="text-2xl font-bold text-primary font-mono mt-1">
               {benchmarks.dataset.train.toLocaleString()}
             </div>
-            <div className="text-[10px] text-muted mt-0.5">67.3% partition</div>
+            <div className="text-[10px] text-muted mt-0.5">69.6% partition</div>
           </div>
 
           <div className="p-4 rounded-xl bg-surface-low border border-surface-highest">
@@ -105,7 +107,7 @@ export const BenchmarksPage: React.FC = () => {
             <div className="text-2xl font-bold text-primary font-mono mt-1">
               {benchmarks.dataset.validation.toLocaleString()}
             </div>
-            <div className="text-[10px] text-muted mt-0.5">18.1% partition</div>
+            <div className="text-[10px] text-muted mt-0.5">14.9% partition</div>
           </div>
 
           <div className="p-4 rounded-xl bg-surface-low border border-surface-highest">
@@ -113,7 +115,7 @@ export const BenchmarksPage: React.FC = () => {
             <div className="text-2xl font-bold text-secondary font-mono mt-1">
               {benchmarks.dataset.test.toLocaleString()}
             </div>
-            <div className="text-[10px] text-secondary mt-0.5">14.5% frozen test</div>
+            <div className="text-[10px] text-secondary mt-0.5">15.5% frozen test</div>
           </div>
 
           <div className="p-4 rounded-xl bg-surface-low border border-surface-highest col-span-2 md:col-span-1">
@@ -135,7 +137,7 @@ export const BenchmarksPage: React.FC = () => {
               <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
                 Top-1 Accuracy by Architecture (%)
               </h3>
-              <p className="text-xs text-muted">Evaluated on the 3,309 held-out test split</p>
+              <p className="text-xs text-muted">Evaluated on the 6,182 held-out test split</p>
             </div>
             <span className="text-xs font-mono text-secondary">Higher is better</span>
           </div>
@@ -181,7 +183,7 @@ export const BenchmarksPage: React.FC = () => {
             <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
               Macro F1 Score by Architecture (%)
             </h3>
-            <p className="text-xs text-muted">Unweighted average across all 152 classes</p>
+            <p className="text-xs text-muted">Unweighted average across all 200 classes</p>
           </div>
 
           <div className="h-72 w-full pt-4">

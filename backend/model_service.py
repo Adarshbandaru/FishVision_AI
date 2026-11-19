@@ -31,12 +31,15 @@ def get_classes():
             if "idx_to_class" in data:
                 names = data["idx_to_class"]
                 if isinstance(names, dict):
-                    names = [names[str(i)] for i in range(152)]
+                    names = [names[str(i)] for i in range(200)]
                 _classes = list(names)
                 break
             if "class_to_idx" in data:
                 mapping = data["class_to_idx"]
                 _classes = [k for k, v in sorted(mapping.items(), key=lambda x: x[1])]
+                break
+            if isinstance(data, dict) and all(isinstance(v, int) for v in data.values()):
+                _classes = [k for k, v in sorted(data.items(), key=lambda x: x[1])]
                 break
         except Exception:
             pass
@@ -51,10 +54,10 @@ def get_classes():
         raw = torch.load(ckpt_path, map_location="cpu", weights_only=False)
         if isinstance(raw, dict) and isinstance(raw.get("class_to_idx"), dict):
             _classes = [k for k, v in sorted(raw["class_to_idx"].items(), key=lambda x: x[1])]
-    if not _classes or len(_classes) != 152:
+    if not _classes or len(_classes) != 200:
         raise RuntimeError(
-            "Could not recover the 152-class canonical mapping. "
-            "Ensure final_deployment_package/class_mapping.json exists in the HF repo."
+            "Could not recover the 200-class canonical mapping. "
+            "Ensure data/india200_class_mapping.json exists or is available in the HF repo."
         )
     return _classes
 
@@ -66,10 +69,7 @@ def _get_tta_batches(image: Image.Image, spec: dict):
         transforms.ToTensor(),
         transforms.Normalize(MEAN, STD)
     ])
-    if spec["key"] == "DINOv2":
-        return tf_square(image).unsqueeze(0)
-    
-    # For 224x224 models: combine full-fish square view + center-crop view
+    # All V2.2 models use 224x224: combine full-fish square view + center-crop view
     tf_crop = transforms.Compose([
         transforms.Resize(256),
         transforms.CenterCrop(size),
@@ -100,16 +100,24 @@ def _load_model(spec):
     key = spec["key"]
     if key in _model_cache:
         return _model_cache[key]
-        
+
     local_path = ROOT / spec["filename"]
-    if local_path.exists():
-        path = str(local_path)
+    if not local_path.exists():
+        # Try HuggingFace download
+        try:
+            path = hf_hub_download(repo_id=HF_REPO_ID, filename=spec["filename"],
+                                   repo_type="model", token=HF_TOKEN or None)
+        except Exception:
+            raise RuntimeError(
+                f"V2.2 checkpoint not found at {local_path}. "
+                f"Place the 200-class checkpoint for {spec['name']} in checkpoints/. "
+                f"The existing 152-class checkpoints cannot be used for 200-class inference."
+            )
     else:
-        path = hf_hub_download(repo_id=HF_REPO_ID, filename=spec["filename"],
-                               repo_type="model", token=HF_TOKEN or None)
+        path = str(local_path)
+
     kwargs = {"pretrained": False, "num_classes": CONFIG["num_classes"]}
-    if key == "DINOv2":
-        kwargs["img_size"] = 518
+    # All V2.2 models use 224x224 — no img_size override needed
     model = timm.create_model(spec["architecture"], **kwargs)
     raw = torch.load(path, map_location="cpu", weights_only=False)
     state = _state_dict(raw)

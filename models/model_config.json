@@ -1,51 +1,79 @@
 {
-  "repo_id": "bandaruadarsh/fishvision-final-experiment",
-  "repo_type": "model",
-  "num_classes": 152,
+  "version": "V2.2",
+  "dataset": "FishVision India 200",
+  "num_classes": 200,
+  "checkpoints_available": false,
+  "checkpoints_note": "V2.2 200-class checkpoints are pending upload/training. Place 200-class weights (.pt/.pth) in checkpoints/ to enable live inference. Existing 152-class checkpoints are retained as historical reference but cannot be loaded into 200-class heads.",
   "models": [
     {
       "key": "DINOv2",
       "name": "DINOv2",
       "architecture": "vit_base_patch14_reg4_dinov2.lvd142m",
-      "filename": "checkpoints/DINOv2_MasterBest_152.pth",
-      "image_size": 518,
-      "transform": "resize_square"
+      "filename": "checkpoints/best_dinov2_india200.pt",
+      "image_size": 224,
+      "transform": "resize_square",
+      "top1_accuracy": 92.12,
+      "top5_accuracy": 97.14,
+      "macro_f1": 92.22
     },
     {
       "key": "ViT-B/16",
       "name": "ViT-B/16",
       "architecture": "vit_base_patch16_224",
-      "filename": "checkpoints/ViT_B16_V2_Best_152.pth",
+      "filename": "checkpoints/best_vitb16_india200.pt",
       "image_size": 224,
-      "transform": "resize_square"
-    },
-    {
-      "key": "ConvNeXt Tiny",
-      "name": "ConvNeXt Tiny",
-      "architecture": "convnext_tiny",
-      "filename": "checkpoints/ConvNeXt_Tiny_Best_152.pth",
-      "image_size": 224,
-      "transform": "resize_square"
+      "transform": "resize_square",
+      "top1_accuracy": 88.43,
+      "top5_accuracy": 95.78,
+      "macro_f1": 88.50
     },
     {
       "key": "Swin Tiny",
       "name": "Swin Tiny",
-      "architecture": "swin_tiny_patch4_window7_224",
-      "filename": "checkpoints/Swin_Tiny_Best_152.pth",
+      "architecture": "swin_tiny_patch4_window7_224.ms_in22k_ft_in1k",
+      "filename": "checkpoints/best_swin_tiny_india200.pt",
       "image_size": 224,
-      "transform": "resize_square"
+      "transform": "resize_square",
+      "top1_accuracy": 86.69,
+      "top5_accuracy": 95.68,
+      "macro_f1": 86.76
+    },
+    {
+      "key": "ConvNeXt Tiny",
+      "name": "ConvNeXt Tiny",
+      "architecture": "convnext_tiny.fb_in22k_ft_in1k",
+      "filename": "checkpoints/best_convnext_tiny_india200.pt",
+      "image_size": 224,
+      "transform": "resize_square",
+      "top1_accuracy": 86.23,
+      "top5_accuracy": 95.05,
+      "macro_f1": 86.19
+    },
+    {
+      "key": "EfficientNetV2-B0",
+      "name": "EfficientNetV2-B0",
+      "architecture": "tf_efficientnetv2_b0.in1k",
+      "filename": "checkpoints/best_efficientnetv2_b0_india200.pt",
+      "image_size": 224,
+      "transform": "resize_square",
+      "top1_accuracy": 73.24,
+      "top5_accuracy": 89.86,
+      "macro_f1": 73.31
     },
     {
       "key": "MobileNetV3",
-      "name": "MobileNetV3",
+      "name": "MobileNetV3-Large",
       "architecture": "mobilenetv3_large_100",
-      "filename": "checkpoints/MobileNetV3_Best_152.pth",
+      "filename": "checkpoints/best_mobilenetv3_large_india200.pt",
       "image_size": 224,
-      "transform": "resize_square"
+      "transform": "resize_square",
+      "top1_accuracy": 69.44,
+      "top5_accuracy": 86.77,
+      "macro_f1": 69.57
     }
   ],
   "class_mapping_candidates": [
-    "data/class_mapping.json",
-    "final_deployment_package/class_mapping.json"
+    "data/india200_class_mapping.json",
+    "data/class_mapping.json"
   ]
 }

@@ -118,7 +118,7 @@ export const HistoryPage: React.FC = () => {
             <div className="text-2xl font-bold text-secondary font-mono mt-1">
               {unanimousCount} ({unanimousPct}%)
             </div>
-            <div className="text-[10px] text-secondary mt-0.5">5 of 5 models concordant</div>
+            <div className="text-[10px] text-secondary mt-0.5">All models concordant</div>
           </div>
 
           <div className="p-4 rounded-xl bg-surface-low border border-surface-highest">

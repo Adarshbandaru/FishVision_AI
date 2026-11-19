@@ -1,0 +1,1202 @@
+{
+  "Abudefduf bengalensis": {
+    "train": 139,
+    "val": 28,
+    "test": 33,
+    "total": 200
+  },
+  "Abudefduf sexfasciatus": {
+    "train": 148,
+    "val": 24,
+    "test": 28,
+    "total": 200
+  },
+  "Abudefduf sordidus": {
+    "train": 151,
+    "val": 22,
+    "test": 27,
+    "total": 200
+  },
+  "Abudefduf vaigiensis": {
+    "train": 152,
+    "val": 26,
+    "test": 22,
+    "total": 200
+  },
+  "Acanthurus leucosternon": {
+    "train": 146,
+    "val": 26,
+    "test": 28,
+    "total": 200
+  },
+  "Acanthurus lineatus": {
+    "train": 127,
+    "val": 31,
+    "test": 42,
+    "total": 200
+  },
+  "Acanthurus nigricauda": {
+    "train": 145,
+    "val": 29,
+    "test": 26,
+    "total": 200
+  },
+  "Acanthurus nigrofuscus": {
+    "train": 140,
+    "val": 32,
+    "test": 28,
+    "total": 200
+  },
+  "Acanthurus sohal": {
+    "train": 139,
+    "val": 33,
+    "test": 28,
+    "total": 200
+  },
+  "Acanthurus triostegus": {
+    "train": 143,
+    "val": 30,
+    "test": 27,
+    "total": 200
+  },
+  "Acanthurus xanthopterus": {
+    "train": 143,
+    "val": 29,
+    "test": 28,
+    "total": 200
+  },
+  "Aluterus scriptus": {
+    "train": 132,
+    "val": 26,
+    "test": 42,
+    "total": 200
+  },
+  "Amblyglyphidodon indicus": {
+    "train": 146,
+    "val": 27,
+    "test": 27,
+    "total": 200
+  },
+  "Amphiprion akallopisos": {
+    "train": 147,
+    "val": 28,
+    "test": 25,
+    "total": 200
+  },
+  "Amphiprion bicinctus": {
+    "train": 140,
+    "val": 24,
+    "test": 36,
+    "total": 200
+  },
+  "Amphiprion clarkii": {
+    "train": 128,
+    "val": 38,
+    "test": 34,
+    "total": 200
+  },
+  "Amphiprion nigripes": {
+    "train": 141,
+    "val": 28,
+    "test": 31,
+    "total": 200
+  },
+  "Amphiprion ocellaris": {
+    "train": 129,
+    "val": 33,
+    "test": 38,
+    "total": 200
+  },
+  "Amphiprion perideraion": {
+    "train": 147,
+    "val": 25,
+    "test": 28,
+    "total": 200
+  },
+  "Anoplocapros amygdaloides": {
+    "train": 139,
+    "val": 32,
+    "test": 29,
+    "total": 200
+  },
+  "Arothron diadematus": {
+    "train": 138,
+    "val": 34,
+    "test": 28,
+    "total": 200
+  },
+  "Arothron hispidus": {
+    "train": 149,
+    "val": 26,
+    "test": 25,
+    "total": 200
+  },
+  "Arothron mappa": {
+    "train": 135,
+    "val": 31,
+    "test": 34,
+    "total": 200
+  },
+  "Arothron nigropunctatus": {
+    "train": 136,
+    "val": 32,
+    "test": 32,
+    "total": 200
+  },
+  "Arothron stellatus": {
+    "train": 126,
+    "val": 37,
+    "test": 37,
+    "total": 200
+  },
+  "Aulostomus chinensis": {
+    "train": 127,
+    "val": 33,
+    "test": 40,
+    "total": 200
+  },
+  "Balistapus undulatus": {
+    "train": 143,
+    "val": 29,
+    "test": 28,
+    "total": 200
+  },
+  "Balistoides conspicillum": {
+    "train": 144,
+    "val": 29,
+    "test": 27,
+    "total": 200
+  },
+  "Balistoides viridescens": {
+    "train": 142,
+    "val": 26,
+    "test": 32,
+    "total": 200
+  },
+  "Bodianus anthioides": {
+    "train": 134,
+    "val": 41,
+    "test": 25,
+    "total": 200
+  },
+  "Canthigaster valentini": {
+    "train": 140,
+    "val": 33,
+    "test": 27,
+    "total": 200
+  },
+  "Caranx melampygus": {
+    "train": 138,
+    "val": 31,
+    "test": 31,
+    "total": 200
+  },
+  "Caranx sexfasciatus": {
+    "train": 133,
+    "val": 32,
+    "test": 35,
+    "total": 200
+  },
+  "Cephalopholis argus": {
+    "train": 132,
+    "val": 26,
+    "test": 42,
+    "total": 200
+  },
+  "Cephalopholis boenak": {
+    "train": 138,
+    "val": 32,
+    "test": 30,
+    "total": 200
+  },
+  "Cephalopholis formosa": {
+    "train": 137,
+    "val": 33,
+    "test": 30,
+    "total": 200
+  },
+  "Cephalopholis hemistiktos": {
+    "train": 143,
+    "val": 28,
+    "test": 29,
+    "total": 200
+  },
+  "Cephalopholis miniata": {
+    "train": 141,
+    "val": 28,
+    "test": 31,
+    "total": 200
+  },
+  "Chaetodon auriga": {
+    "train": 133,
+    "val": 34,
+    "test": 33,
+    "total": 200
+  },
+  "Chaetodon austriacus": {
+    "train": 137,
+    "val": 34,
+    "test": 29,
+    "total": 200
+  },
+  "Chaetodon collare": {
+    "train": 137,
+    "val": 34,
+    "test": 29,
+    "total": 200
+  },
+  "Chaetodon fasciatus": {
+    "train": 137,
+    "val": 30,
+    "test": 33,
+    "total": 200
+  },
+  "Chaetodon kleinii": {
+    "train": 137,
+    "val": 31,
+    "test": 32,
+    "total": 200
+  },
+  "Chaetodon lineolatus": {
+    "train": 143,
+    "val": 29,
+    "test": 28,
+    "total": 200
+  },
+  "Chaetodon lunula": {
+    "train": 145,
+    "val": 28,
+    "test": 27,
+    "total": 200
+  },
+  "Chaetodon melannotus": {
+    "train": 145,
+    "val": 30,
+    "test": 25,
+    "total": 200
+  },
+  "Chaetodon meyeri": {
+    "train": 140,
+    "val": 32,
+    "test": 28,
+    "total": 200
+  },
+  "Chaetodon octofasciatus": {
+    "train": 142,
+    "val": 22,
+    "test": 36,
+    "total": 200
+  },
+  "Chaetodon paucifasciatus": {
+    "train": 135,
+    "val": 34,
+    "test": 31,
+    "total": 200
+  },
+  "Chaetodon semilarvatus": {
+    "train": 138,
+    "val": 30,
+    "test": 32,
+    "total": 200
+  },
+  "Chaetodon trifascialis": {
+    "train": 131,
+    "val": 36,
+    "test": 33,
+    "total": 200
+  },
+  "Chaetodon trifasciatus": {
+    "train": 135,
+    "val": 30,
+    "test": 35,
+    "total": 200
+  },
+  "Chaetodon vagabundus": {
+    "train": 143,
+    "val": 31,
+    "test": 26,
+    "total": 200
+  },
+  "Cheilinus chlorourus": {
+    "train": 146,
+    "val": 25,
+    "test": 29,
+    "total": 200
+  },
+  "Cheilinus lunulatus": {
+    "train": 141,
+    "val": 31,
+    "test": 28,
+    "total": 200
+  },
+  "Cheilinus trilobatus": {
+    "train": 137,
+    "val": 35,
+    "test": 28,
+    "total": 200
+  },
+  "Cheilinus undulatus": {
+    "train": 137,
+    "val": 32,
+    "test": 31,
+    "total": 200
+  },
+  "Cheilio inermis": {
+    "train": 138,
+    "val": 26,
+    "test": 36,
+    "total": 200
+  },
+  "Chelmon rostratus": {
+    "train": 140,
+    "val": 28,
+    "test": 32,
+    "total": 200
+  },
+  "Chelmonops curiosus": {
+    "train": 140,
+    "val": 33,
+    "test": 27,
+    "total": 200
+  },
+  "Chlorurus gibbus": {
+    "train": 134,
+    "val": 26,
+    "test": 40,
+    "total": 200
+  },
+  "Chlorurus sordidus": {
+    "train": 136,
+    "val": 28,
+    "test": 36,
+    "total": 200
+  },
+  "Chlorurus strongylocephalus": {
+    "train": 142,
+    "val": 25,
+    "test": 33,
+    "total": 200
+  },
+  "Chromis viridis": {
+    "train": 135,
+    "val": 29,
+    "test": 36,
+    "total": 200
+  },
+  "Chrysiptera unimaculata": {
+    "train": 131,
+    "val": 31,
+    "test": 38,
+    "total": 200
+  },
+  "Cirrhitichthys oxycephalus": {
+    "train": 140,
+    "val": 32,
+    "test": 28,
+    "total": 200
+  },
+  "Concholabrus fasciatus": {
+    "train": 135,
+    "val": 32,
+    "test": 33,
+    "total": 200
+  },
+  "Coptodon zillii": {
+    "train": 151,
+    "val": 25,
+    "test": 24,
+    "total": 200
+  },
+  "Coris auricularis": {
+    "train": 143,
+    "val": 31,
+    "test": 26,
+    "total": 200
+  },
+  "Coris aygula": {
+    "train": 150,
+    "val": 24,
+    "test": 26,
+    "total": 200
+  },
+  "Ctenochaetus striatus": {
+    "train": 141,
+    "val": 29,
+    "test": 30,
+    "total": 200
+  },
+  "Dascyllus abudafur": {
+    "train": 138,
+    "val": 36,
+    "test": 26,
+    "total": 200
+  },
+  "Dascyllus reticulatus": {
+    "train": 133,
+    "val": 34,
+    "test": 33,
+    "total": 200
+  },
+  "Dascyllus trimaculatus": {
+    "train": 141,
+    "val": 30,
+    "test": 29,
+    "total": 200
+  },
+  "Dendrochirus zebra": {
+    "train": 141,
+    "val": 23,
+    "test": 36,
+    "total": 200
+  },
+  "Diodon liturosus": {
+    "train": 135,
+    "val": 34,
+    "test": 31,
+    "total": 200
+  },
+  "Echeneis naucrates": {
+    "train": 146,
+    "val": 24,
+    "test": 30,
+    "total": 200
+  },
+  "Echidna nebulosa": {
+    "train": 143,
+    "val": 17,
+    "test": 40,
+    "total": 200
+  },
+  "Enoplosus armatus": {
+    "train": 142,
+    "val": 28,
+    "test": 30,
+    "total": 200
+  },
+  "Epibulus insidiator": {
+    "train": 143,
+    "val": 27,
+    "test": 30,
+    "total": 200
+  },
+  "Epinephelus fasciatus": {
+    "train": 139,
+    "val": 32,
+    "test": 29,
+    "total": 200
+  },
+  "Epinephelus merra": {
+    "train": 142,
+    "val": 30,
+    "test": 28,
+    "total": 200
+  },
+  "Fistularia commersonii": {
+    "train": 137,
+    "val": 35,
+    "test": 28,
+    "total": 200
+  },
+  "Flavocaranx bajad": {
+    "train": 146,
+    "val": 28,
+    "test": 26,
+    "total": 200
+  },
+  "Forcipiger flavissimus": {
+    "train": 138,
+    "val": 33,
+    "test": 29,
+    "total": 200
+  },
+  "Gambusia affinis": {
+    "train": 137,
+    "val": 27,
+    "test": 36,
+    "total": 200
+  },
+  "Gnathodentex aureolineatus": {
+    "train": 135,
+    "val": 34,
+    "test": 31,
+    "total": 200
+  },
+  "Gomphosus caeruleus": {
+    "train": 140,
+    "val": 32,
+    "test": 28,
+    "total": 200
+  },
+  "Gomphosus klunzingeri": {
+    "train": 138,
+    "val": 28,
+    "test": 34,
+    "total": 200
+  },
+  "Goniistius gibbosus": {
+    "train": 142,
+    "val": 26,
+    "test": 32,
+    "total": 200
+  },
+  "Goniistius rubrolabiatus": {
+    "train": 144,
+    "val": 28,
+    "test": 28,
+    "total": 200
+  },
+  "Gymnothorax favagineus": {
+    "train": 137,
+    "val": 25,
+    "test": 38,
+    "total": 200
+  },
+  "Gymnothorax flavimarginatus": {
+    "train": 144,
+    "val": 25,
+    "test": 31,
+    "total": 200
+  },
+  "Gymnothorax griseus": {
+    "train": 137,
+    "val": 28,
+    "test": 35,
+    "total": 200
+  },
+  "Gymnothorax javanicus": {
+    "train": 132,
+    "val": 30,
+    "test": 38,
+    "total": 200
+  },
+  "Gymnothorax thyrsoideus": {
+    "train": 139,
+    "val": 30,
+    "test": 31,
+    "total": 200
+  },
+  "Halichoeres hortulanus": {
+    "train": 141,
+    "val": 27,
+    "test": 32,
+    "total": 200
+  },
+  "Halichoeres scapularis": {
+    "train": 123,
+    "val": 23,
+    "test": 54,
+    "total": 200
+  },
+  "Hemigymnus fasciatus": {
+    "train": 141,
+    "val": 34,
+    "test": 25,
+    "total": 200
+  },
+  "Hemigymnus melapterus": {
+    "train": 137,
+    "val": 32,
+    "test": 31,
+    "total": 200
+  },
+  "Heniochus acuminatus": {
+    "train": 148,
+    "val": 27,
+    "test": 25,
+    "total": 200
+  },
+  "Heniochus intermedius": {
+    "train": 134,
+    "val": 35,
+    "test": 31,
+    "total": 200
+  },
+  "Hippocampus histrix": {
+    "train": 143,
+    "val": 27,
+    "test": 30,
+    "total": 200
+  },
+  "Hippocampus kuda": {
+    "train": 145,
+    "val": 27,
+    "test": 28,
+    "total": 200
+  },
+  "Hippocampus subelongatus": {
+    "train": 140,
+    "val": 30,
+    "test": 30,
+    "total": 200
+  },
+  "Hipposcarus harid": {
+    "train": 143,
+    "val": 23,
+    "test": 34,
+    "total": 200
+  },
+  "Istiblennius dussumieri": {
+    "train": 144,
+    "val": 33,
+    "test": 23,
+    "total": 200
+  },
+  "Istigobius ornatus": {
+    "train": 146,
+    "val": 28,
+    "test": 26,
+    "total": 200
+  },
+  "Kyphosus cinerascens": {
+    "train": 135,
+    "val": 33,
+    "test": 32,
+    "total": 200
+  },
+  "Labroides dimidiatus": {
+    "train": 135,
+    "val": 28,
+    "test": 37,
+    "total": 200
+  },
+  "Lethrinus harak": {
+    "train": 142,
+    "val": 28,
+    "test": 30,
+    "total": 200
+  },
+  "Lutjanus argentimaculatus": {
+    "train": 145,
+    "val": 23,
+    "test": 32,
+    "total": 200
+  },
+  "Lutjanus bohar": {
+    "train": 135,
+    "val": 35,
+    "test": 30,
+    "total": 200
+  },
+  "Lutjanus decussatus": {
+    "train": 139,
+    "val": 28,
+    "test": 33,
+    "total": 200
+  },
+  "Lutjanus gibbus": {
+    "train": 136,
+    "val": 31,
+    "test": 33,
+    "total": 200
+  },
+  "Lutjanus kasmira": {
+    "train": 135,
+    "val": 40,
+    "test": 25,
+    "total": 200
+  },
+  "Macolor macularis": {
+    "train": 139,
+    "val": 29,
+    "test": 32,
+    "total": 200
+  },
+  "Macolor niger": {
+    "train": 135,
+    "val": 30,
+    "test": 35,
+    "total": 200
+  },
+  "Mayaheros urophthalmus": {
+    "train": 133,
+    "val": 36,
+    "test": 31,
+    "total": 200
+  },
+  "Microcanthus strigatus": {
+    "train": 140,
+    "val": 26,
+    "test": 34,
+    "total": 200
+  },
+  "Monacanthus chinensis": {
+    "train": 144,
+    "val": 24,
+    "test": 32,
+    "total": 200
+  },
+  "Monodactylus argenteus": {
+    "train": 133,
+    "val": 27,
+    "test": 40,
+    "total": 200
+  },
+  "Monotaxis grandoculis": {
+    "train": 138,
+    "val": 33,
+    "test": 29,
+    "total": 200
+  },
+  "Mulloidichthys flavolineatus": {
+    "train": 139,
+    "val": 23,
+    "test": 38,
+    "total": 200
+  },
+  "Mulloidichthys vanicolensis": {
+    "train": 142,
+    "val": 27,
+    "test": 31,
+    "total": 200
+  },
+  "Myripristis murdjan": {
+    "train": 133,
+    "val": 33,
+    "test": 34,
+    "total": 200
+  },
+  "Naso brevirostris": {
+    "train": 138,
+    "val": 32,
+    "test": 30,
+    "total": 200
+  },
+  "Naso elegans": {
+    "train": 136,
+    "val": 36,
+    "test": 28,
+    "total": 200
+  },
+  "Naso unicornis": {
+    "train": 137,
+    "val": 30,
+    "test": 33,
+    "total": 200
+  },
+  "Naso vlamingii": {
+    "train": 139,
+    "val": 31,
+    "test": 30,
+    "total": 200
+  },
+  "Neoniphon sammara": {
+    "train": 140,
+    "val": 29,
+    "test": 31,
+    "total": 200
+  },
+  "Notolabrus parilus": {
+    "train": 137,
+    "val": 33,
+    "test": 30,
+    "total": 200
+  },
+  "Novaculichthys taeniourus": {
+    "train": 143,
+    "val": 26,
+    "test": 31,
+    "total": 200
+  },
+  "Odonus niger": {
+    "train": 135,
+    "val": 38,
+    "test": 27,
+    "total": 200
+  },
+  "Ostracion cubicum": {
+    "train": 137,
+    "val": 24,
+    "test": 39,
+    "total": 200
+  },
+  "Ostracion meleagris": {
+    "train": 136,
+    "val": 28,
+    "test": 36,
+    "total": 200
+  },
+  "Oxycheilinus digramma": {
+    "train": 143,
+    "val": 28,
+    "test": 29,
+    "total": 200
+  },
+  "Paracirrhites forsteri": {
+    "train": 140,
+    "val": 28,
+    "test": 32,
+    "total": 200
+  },
+  "Parapercis hexophtalma": {
+    "train": 140,
+    "val": 30,
+    "test": 30,
+    "total": 200
+  },
+  "Parazacco spilurus": {
+    "train": 118,
+    "val": 48,
+    "test": 34,
+    "total": 200
+  },
+  "Parupeneus barberinus": {
+    "train": 142,
+    "val": 33,
+    "test": 25,
+    "total": 200
+  },
+  "Parupeneus cyclostomus": {
+    "train": 139,
+    "val": 30,
+    "test": 31,
+    "total": 200
+  },
+  "Parupeneus forsskali": {
+    "train": 142,
+    "val": 31,
+    "test": 27,
+    "total": 200
+  },
+  "Parupeneus macronemus": {
+    "train": 134,
+    "val": 32,
+    "test": 34,
+    "total": 200
+  },
+  "Platax orbicularis": {
+    "train": 144,
+    "val": 30,
+    "test": 26,
+    "total": 200
+  },
+  "Platax teira": {
+    "train": 144,
+    "val": 23,
+    "test": 33,
+    "total": 200
+  },
+  "Plectorhinchus chaetodonoides": {
+    "train": 134,
+    "val": 26,
+    "test": 40,
+    "total": 200
+  },
+  "Plectorhinchus gaterinus": {
+    "train": 138,
+    "val": 28,
+    "test": 34,
+    "total": 200
+  },
+  "Plectorhinchus vittatus": {
+    "train": 139,
+    "val": 30,
+    "test": 31,
+    "total": 200
+  },
+  "Plotosus lineatus": {
+    "train": 130,
+    "val": 36,
+    "test": 34,
+    "total": 200
+  },
+  "Pomacanthus imperator": {
+    "train": 138,
+    "val": 33,
+    "test": 29,
+    "total": 200
+  },
+  "Pomacanthus maculosus": {
+    "train": 133,
+    "val": 27,
+    "test": 40,
+    "total": 200
+  },
+  "Pomacanthus semicirculatus": {
+    "train": 139,
+    "val": 28,
+    "test": 33,
+    "total": 200
+  },
+  "Pomacentrus moluccensis": {
+    "train": 143,
+    "val": 27,
+    "test": 30,
+    "total": 200
+  },
+  "Pomacentrus sulfureus": {
+    "train": 144,
+    "val": 29,
+    "test": 27,
+    "total": 200
+  },
+  "Priacanthus hamrur": {
+    "train": 143,
+    "val": 30,
+    "test": 27,
+    "total": 200
+  },
+  "Pseudanthias squamipinnis": {
+    "train": 143,
+    "val": 28,
+    "test": 29,
+    "total": 200
+  },
+  "Pseudobalistes flavimarginatus": {
+    "train": 138,
+    "val": 29,
+    "test": 33,
+    "total": 200
+  },
+  "Pseudobalistes fuscus": {
+    "train": 132,
+    "val": 39,
+    "test": 29,
+    "total": 200
+  },
+  "Pterois miles": {
+    "train": 123,
+    "val": 33,
+    "test": 44,
+    "total": 200
+  },
+  "Pterois volitans": {
+    "train": 143,
+    "val": 31,
+    "test": 26,
+    "total": 200
+  },
+  "Pteropterus antennatus": {
+    "train": 142,
+    "val": 32,
+    "test": 26,
+    "total": 200
+  },
+  "Pteropterus cinctus": {
+    "train": 137,
+    "val": 32,
+    "test": 31,
+    "total": 200
+  },
+  "Pycnochromis dimidiatus": {
+    "train": 139,
+    "val": 29,
+    "test": 32,
+    "total": 200
+  },
+  "Pygoplites diacanthus": {
+    "train": 134,
+    "val": 38,
+    "test": 28,
+    "total": 200
+  },
+  "Rhinecanthus aculeatus": {
+    "train": 143,
+    "val": 29,
+    "test": 28,
+    "total": 200
+  },
+  "Rhinecanthus assasi": {
+    "train": 136,
+    "val": 26,
+    "test": 38,
+    "total": 200
+  },
+  "Rhinogobius duospilus": {
+    "train": 150,
+    "val": 23,
+    "test": 27,
+    "total": 200
+  },
+  "Rhinomuraena quaesita": {
+    "train": 137,
+    "val": 34,
+    "test": 29,
+    "total": 200
+  },
+  "Sargocentron caudimaculatum": {
+    "train": 140,
+    "val": 30,
+    "test": 30,
+    "total": 200
+  },
+  "Sargocentron spiniferum": {
+    "train": 138,
+    "val": 37,
+    "test": 25,
+    "total": 200
+  },
+  "Scarus ferrugineus": {
+    "train": 144,
+    "val": 26,
+    "test": 30,
+    "total": 200
+  },
+  "Scarus frenatus": {
+    "train": 141,
+    "val": 31,
+    "test": 28,
+    "total": 200
+  },
+  "Scarus ghobban": {
+    "train": 135,
+    "val": 31,
+    "test": 34,
+    "total": 200
+  },
+  "Scarus niger": {
+    "train": 151,
+    "val": 24,
+    "test": 25,
+    "total": 200
+  },
+  "Scarus prasiognathos": {
+    "train": 143,
+    "val": 27,
+    "test": 30,
+    "total": 200
+  },
+  "Scarus psittacus": {
+    "train": 140,
+    "val": 31,
+    "test": 29,
+    "total": 200
+  },
+  "Scarus rivulatus": {
+    "train": 139,
+    "val": 34,
+    "test": 27,
+    "total": 200
+  },
+  "Scarus rubroviolaceus": {
+    "train": 134,
+    "val": 31,
+    "test": 35,
+    "total": 200
+  },
+  "Scolopsis bilineata": {
+    "train": 138,
+    "val": 28,
+    "test": 34,
+    "total": 200
+  },
+  "Scolopsis ghanam": {
+    "train": 150,
+    "val": 25,
+    "test": 25,
+    "total": 200
+  },
+  "Scolopsis margaritifera": {
+    "train": 133,
+    "val": 32,
+    "test": 35,
+    "total": 200
+  },
+  "Scorpis georgiana": {
+    "train": 139,
+    "val": 29,
+    "test": 32,
+    "total": 200
+  },
+  "Siganus guttatus": {
+    "train": 139,
+    "val": 31,
+    "test": 30,
+    "total": 200
+  },
+  "Siganus virgatus": {
+    "train": 144,
+    "val": 27,
+    "test": 29,
+    "total": 200
+  },
+  "Solenostomus paradoxus": {
+    "train": 130,
+    "val": 41,
+    "test": 29,
+    "total": 200
+  },
+  "Sphyraena barracuda": {
+    "train": 143,
+    "val": 28,
+    "test": 29,
+    "total": 200
+  },
+  "Stegastes lacrymatus": {
+    "train": 135,
+    "val": 32,
+    "test": 33,
+    "total": 200
+  },
+  "Sufflamen chrysopterum": {
+    "train": 140,
+    "val": 26,
+    "test": 34,
+    "total": 200
+  },
+  "Taenianotus triacanthus": {
+    "train": 137,
+    "val": 36,
+    "test": 27,
+    "total": 200
+  },
+  "Thalassoma amblycephalum": {
+    "train": 144,
+    "val": 27,
+    "test": 29,
+    "total": 200
+  },
+  "Thalassoma hardwicke": {
+    "train": 139,
+    "val": 30,
+    "test": 31,
+    "total": 200
+  },
+  "Thalassoma lunare": {
+    "train": 146,
+    "val": 26,
+    "test": 28,
+    "total": 200
+  },
+  "Thalassoma rueppellii": {
+    "train": 141,
+    "val": 32,
+    "test": 27,
+    "total": 200
+  },
+  "Upeneus tragula": {
+    "train": 146,
+    "val": 26,
+    "test": 28,
+    "total": 200
+  },
+  "Variola louti": {
+    "train": 138,
+    "val": 30,
+    "test": 32,
+    "total": 200
+  },
+  "Zanclus cornutus": {
+    "train": 141,
+    "val": 29,
+    "test": 30,
+    "total": 200
+  },
+  "Zebrasoma desjardinii": {
+    "train": 135,
+    "val": 38,
+    "test": 27,
+    "total": 200
+  },
+  "Zebrasoma scopas": {
+    "train": 141,
+    "val": 29,
+    "test": 30,
+    "total": 200
+  },
+  "Zebrasoma xanthurum": {
+    "train": 140,
+    "val": 31,
+    "test": 29,
+    "total": 200
+  }
+}

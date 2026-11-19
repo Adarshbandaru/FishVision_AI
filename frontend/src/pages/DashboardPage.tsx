@@ -55,15 +55,15 @@ export const DashboardPage: React.FC = () => {
                 <span className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(71,239,214,0.8)] animate-pulse" />
                 Ensemble Telemetry Ready
               </span>
-              <span className="text-xs font-mono text-muted">// SYS_VER: 2.4.9_PROD</span>
+              <span className="text-xs font-mono text-muted">// SYS_VER: 2.2.0_PROD</span>
             </div>
 
             <h1 className="text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
               FishVision AI: Intelligent Species Recognition Platform
             </h1>
             <p className="text-base text-muted max-w-2xl leading-relaxed">
-              Academic multi-model ensemble neural framework benchmarked across 152 distinct marine &
-              freshwater taxa with zero-shot generalization capabilities.
+              Academic multi-model ensemble neural framework benchmarked across 200 distinct marine &
+              freshwater species with zero-shot generalization capabilities.
             </p>
 
             {/* Action CTAs */}
@@ -81,7 +81,7 @@ export const DashboardPage: React.FC = () => {
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-high border border-surface-highest text-sm text-on-surface hover:text-primary transition-all"
               >
                 <BookOpen className="w-4 h-4" />
-                <span>Explore 152 Species Catalog</span>
+                <span>Explore 200 Species Catalog</span>
               </button>
 
               <button
@@ -98,25 +98,25 @@ export const DashboardPage: React.FC = () => {
           <div className="grid grid-cols-2 gap-3 min-w-[280px]">
             <div className="p-3.5 bg-surface-container/70 border border-surface-highest rounded-xl flex flex-col">
               <span className="text-[10px] font-mono text-muted uppercase">Indexed Taxa</span>
-              <span className="text-2xl font-bold text-primary font-mono mt-0.5">152</span>
+              <span className="text-2xl font-bold text-primary font-mono mt-0.5">200</span>
               <span className="text-[11px] text-secondary mt-0.5">100% taxonomic coverage</span>
             </div>
 
             <div className="p-3.5 bg-surface-container/70 border border-surface-highest rounded-xl flex flex-col">
               <span className="text-[10px] font-mono text-muted uppercase">SOTA Backbones</span>
-              <span className="text-2xl font-bold text-primary font-mono mt-0.5">5 Models</span>
+              <span className="text-2xl font-bold text-primary font-mono mt-0.5">6 Models</span>
               <span className="text-[11px] text-primary/80 mt-0.5">Ensemble consensus</span>
             </div>
 
             <div className="p-3.5 bg-surface-container/70 border border-surface-highest rounded-xl flex flex-col">
               <span className="text-[10px] font-mono text-muted uppercase">Dataset Size</span>
-              <span className="text-2xl font-bold text-primary font-mono mt-0.5">22,741</span>
+              <span className="text-2xl font-bold text-primary font-mono mt-0.5">39,932</span>
               <span className="text-[11px] text-muted mt-0.5">Curated specimens</span>
             </div>
 
             <div className="p-3.5 bg-surface-container/70 border border-surface-highest rounded-xl flex flex-col">
               <span className="text-[10px] font-mono text-muted uppercase">Top-1 Accuracy</span>
-              <span className="text-2xl font-bold text-secondary font-mono mt-0.5">93.90%</span>
+              <span className="text-2xl font-bold text-secondary font-mono mt-0.5">92.12%</span>
               <span className="text-[11px] text-secondary mt-0.5">DINOv2 SOTA Peak</span>
             </div>
           </div>
@@ -134,7 +134,7 @@ export const DashboardPage: React.FC = () => {
           <div className="my-3">
             <div className="text-xs text-muted">Total Species Classified</div>
             <div className="text-3xl font-bold text-white font-mono mt-0.5">
-              152 <span className="text-xs font-normal text-muted">taxa</span>
+              200 <span className="text-xs font-normal text-muted">species</span>
             </div>
           </div>
           <div className="space-y-1.5 pt-2 border-t border-surface-highest">
@@ -163,11 +163,11 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div className="my-3">
             <div className="text-xs text-muted">Top-1 Peak Accuracy</div>
-            <div className="text-3xl font-bold text-secondary font-mono mt-0.5">93.90%</div>
+            <div className="text-3xl font-bold text-secondary font-mono mt-0.5">92.12%</div>
           </div>
           <div className="text-xs text-muted leading-relaxed pt-2 border-t border-surface-highest">
             Achieved by <strong className="text-white">DINOv2</strong> (Vision Transformer with Register
-            Tokens) on 3,309 held-out test specimens.
+            Tokens) on 6,182 held-out test specimens.
           </div>
         </div>
 
@@ -209,7 +209,7 @@ export const DashboardPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. 5-MODEL BENCHMARK SHOWCASE */}
+      {/* 3. 6-MODEL BENCHMARK SHOWCASE */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -217,7 +217,7 @@ export const DashboardPage: React.FC = () => {
               Fine-Tuned Neural Backbones Performance
             </h2>
             <p className="text-xs text-muted">
-              Frozen test set evaluation across all 152 classes (3,309 held-out images).
+              Frozen test set evaluation across all 200 classes (6,182 held-out images).
             </p>
           </div>
           <button
@@ -228,7 +228,7 @@ export const DashboardPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
           {benchmarks?.metrics.map((m) => (
             <div
               key={m.model}
@@ -277,7 +277,7 @@ export const DashboardPage: React.FC = () => {
               onClick={() => navigate('/catalog')}
               className="text-xs text-secondary font-mono hover:underline flex items-center gap-1"
             >
-              View all 152 in Catalog <ChevronRight className="w-4 h-4" />
+              View all 200 in Catalog <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 

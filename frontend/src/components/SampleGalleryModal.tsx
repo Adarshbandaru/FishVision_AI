@@ -59,11 +59,11 @@ export const SampleGalleryModal: React.FC<SampleGalleryModalProps> = ({
               <h2 className="text-xl font-bold text-primary flex items-center gap-2">
                 Authentic Specimen Gallery
                 <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-surface-highest text-secondary">
-                  152 Taxa Verified
+                  200 Taxa Verified
                 </span>
               </h2>
               <p className="text-xs text-muted">
-                Curated held-out test specimens sourced directly from the 152-class marine biology dataset.
+                Curated held-out test specimens sourced directly from the 200-class marine biology dataset.
               </p>
             </div>
           </div>

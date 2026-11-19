@@ -1,11 +1,33 @@
+import os
 import json
 from pathlib import Path
 from dotenv import load_dotenv
-import os
 
-ROOT = Path(__file__).resolve().parents[1]
-load_dotenv(ROOT / ".env")
-HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
-HF_REPO_ID = os.getenv("HF_REPO_ID", "bandaruadarsh/fishvision-final-experiment").strip()
-CONFIG = json.loads((ROOT / "models" / "model_config.json").read_text(encoding="utf-8"))
+load_dotenv()
+
+ROOT = Path(__file__).parent.parent
+HF_TOKEN = os.getenv("HF_TOKEN", "")
+HF_REPO_ID = os.getenv("HF_REPO_ID", "bandaruadarsh/fishvision-final-experiment")
 DEVICE = "cpu"
+
+_cfg_path = ROOT / "models" / "model_config.json"
+if _cfg_path.exists():
+    CONFIG = json.loads(_cfg_path.read_text(encoding="utf-8"))
+else:
+    CONFIG = {
+        "version": "V2.2",
+        "dataset": "FishVision India 200",
+        "num_classes": 200,
+        "models": [],
+        "checkpoints_available": false
+    }
+
+# V2.2 Dataset Constants
+DATASET_NAME = CONFIG.get("dataset", "FishVision India 200")
+DATASET_VERSION = CONFIG.get("version", "V2.2")
+NUM_CLASSES = CONFIG.get("num_classes", 200)
+TOTAL_IMAGES = 39932
+TRAIN_IMAGES = 27786
+VAL_IMAGES = 5964
+TEST_IMAGES = 6182
+INPUT_RESOLUTION = "224x224"

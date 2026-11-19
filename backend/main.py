@@ -3,6 +3,7 @@ import random
 from pathlib import Path
 from io import BytesIO
 from typing import Optional
+from collections import Counter
 
 from fastapi import FastAPI, UploadFile, File, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,9 +15,9 @@ from .model_service import predict_one, get_classes
 from .cv_service import get_cv_status, detect_fish_roi, segment_fish_mask, extract_primary_crop
 
 app = FastAPI(
-    title="FishVision V2 API",
-    version="2.0.0",
-    description="152-class fish species recognition using five fine-tuned models with Stitch-inspired UI."
+    title="FishVision V2.2 API",
+    version="2.2.0",
+    description="200-class FishVision India 200 fish species recognition using six fine-tuned models with Stitch-inspired UI."
 )
 
 app.add_middleware(
@@ -28,8 +29,16 @@ app.add_middleware(
 )
 
 DATA_DIR = ROOT / "data"
-SPECIES_META_PATH = DATA_DIR / "species_metadata.json"
-VERIFIED_METRICS_PATH = DATA_DIR / "verified_metrics.json"
+
+# V2.2: prefer india200-prefixed files, fall back to legacy names
+_india200_species = DATA_DIR / "india200_species_metadata.json"
+_legacy_species = DATA_DIR / "species_metadata.json"
+SPECIES_META_PATH = _india200_species if _india200_species.exists() else _legacy_species
+
+_india200_metrics = DATA_DIR / "india200_verified_metrics.json"
+_legacy_metrics = DATA_DIR / "verified_metrics.json"
+VERIFIED_METRICS_PATH = _india200_metrics if _india200_metrics.exists() else _legacy_metrics
+
 SAMPLES_DIR = DATA_DIR / "demo_samples"
 SAMPLE_MANIFEST_PATH = SAMPLES_DIR / "sample_manifest.json"
 
@@ -77,7 +86,11 @@ def health():
         "repo_id": HF_REPO_ID,
         "hf_token_configured": bool(HF_TOKEN),
         "models": len(CONFIG["models"]),
-        "cv_support": True
+        "cv_support": True,
+        "version": "V2.2",
+        "dataset": "FishVision India 200",
+        "num_classes": CONFIG.get("num_classes", 200),
+        "checkpoints_available": CONFIG.get("checkpoints_available", False)
     }
 
 @app.get("/models")
@@ -91,6 +104,18 @@ def classes():
         return {"count": len(cls_list), "classes": cls_list}
     except Exception as e:
         raise HTTPException(503, str(e))
+
+@app.get("/dataset/summary")
+def dataset_summary():
+    """Returns dataset statistics for FishVision India 200 V2.2."""
+    return {
+        "name": CONFIG.get("dataset", "FishVision India 200"),
+        "version": CONFIG.get("version", "V2.2"),
+        "num_classes": CONFIG.get("num_classes", 200),
+        "checkpoints_available": CONFIG.get("checkpoints_available", False),
+        "checkpoints_note": CONFIG.get("checkpoints_note", ""),
+        "models_count": len(CONFIG.get("models", [])),
+    }
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
@@ -106,11 +131,20 @@ async def predict(file: UploadFile = File(...)):
     try:
         results = []
         for spec in CONFIG["models"]:
-            results.append(predict_one(image, spec, top_k=5))
-            
-        # Determine agreement and consensus
+            try:
+                results.append(predict_one(image, spec, top_k=5))
+            except RuntimeError as e:
+                if "V2.2 checkpoint not found" in str(e):
+                    raise HTTPException(503, "V2.2 checkpoints not available. Upload 200-class checkpoint files to the checkpoints/ directory.")
+                raise
+
+        # Determine agreement and consensus — BUG-02 fix: deterministic tie-breaking
         predictions = [r["prediction"] for r in results]
-        most_common = max(set(predictions), key=predictions.count)
+        counts = Counter(predictions)
+        max_count = max(counts.values())
+        tied = sorted([k for k, v in counts.items() if v == max_count])
+        most_common = tied[0]  # alphabetical tie-break = deterministic
+
         agreement_count = predictions.count(most_common)
         agreeing_models = [r["model"] for r in results if r["prediction"] == most_common]
         disagreeing_models = [
@@ -118,7 +152,7 @@ async def predict(file: UploadFile = File(...)):
             for r in results if r["prediction"] != most_common
         ]
         total_latency = sum(r.get("latency_ms", 0.0) for r in results)
-        
+
         return {
             "results": results,
             "best_model": "DINOv2",
@@ -135,6 +169,8 @@ async def predict(file: UploadFile = File(...)):
             "total_latency_ms": round(total_latency, 1),
             "note": "Live predictions are from the uploaded image. Frozen test metrics are separate."
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(500, f"Inference failed: {type(e).__name__}: {e}")
 
@@ -145,7 +181,7 @@ async def predict(file: UploadFile = File(...)):
 
 @app.get("/species")
 def get_all_species():
-    """Returns metadata for all 152 fish species."""
+    """Returns metadata for all 200 fish species."""
     meta = load_species_metadata()
     return {"count": len(meta), "species": meta}
 
@@ -163,7 +199,7 @@ def get_single_species(species_name: str):
 
 @app.get("/benchmarks")
 def get_benchmarks():
-    """Returns verified evaluation metrics across the 5 models."""
+    """Returns verified evaluation metrics across the 6 models."""
     return load_verified_metrics()
 
 
@@ -174,7 +210,7 @@ def get_benchmarks():
 @app.get("/samples/manifest")
 @app.get("/samples/gallery")
 def get_samples_manifest():
-    """Returns the full manifest of genuine 152-class sample specimens."""
+    """Returns the full manifest of genuine 200-class sample specimens."""
     samples = load_sample_manifest()
     return {"total": len(samples), "samples": samples}
 
@@ -241,7 +277,7 @@ async def cv_analyze_combined(file: UploadFile = File(...)):
     Combined Pipeline:
     1. Detects fish ROI
     2. Crops to bounding box
-    3. Runs 5 fine-tuned classification models on cropped region
+    3. Runs 6-Model Ensemble Inference on cropped region
     """
     data = await file.read()
     if len(data) > 15 * 1024 * 1024:
@@ -250,21 +286,29 @@ async def cv_analyze_combined(file: UploadFile = File(...)):
         image = Image.open(BytesIO(data)).convert("RGB")
     except Exception:
         raise HTTPException(400, "Invalid image format.")
-        
+
     # 1. Detection
     detections = detect_fish_roi(image)
     primary_box = detections[0]["box_2d"]
     crop = extract_primary_crop(image, primary_box)
-    
+
     # 2. Multi-model classification on crop
     results = []
     for spec in CONFIG["models"]:
-        results.append(predict_one(crop, spec, top_k=5))
-        
+        try:
+            results.append(predict_one(crop, spec, top_k=5))
+        except RuntimeError as e:
+            if "V2.2 checkpoint not found" in str(e):
+                raise HTTPException(503, "V2.2 checkpoints not available. Upload 200-class checkpoint files to the checkpoints/ directory.")
+            raise
+
     predictions = [r["prediction"] for r in results]
-    most_common = max(set(predictions), key=predictions.count)
+    counts = Counter(predictions)
+    max_count = max(counts.values())
+    tied = sorted([k for k, v in counts.items() if v == max_count])
+    most_common = tied[0]  # alphabetical tie-break = deterministic
     agreement_count = predictions.count(most_common)
-    
+
     return {
         "detection": detections[0],
         "results": results,
@@ -276,5 +320,5 @@ async def cv_analyze_combined(file: UploadFile = File(...)):
             "is_unanimous": agreement_count == len(results),
             "has_disagreement": agreement_count < len(results)
         },
-        "pipeline": "ROI Extraction -> 5-Model Ensemble Inference"
+        "pipeline": "ROI Extraction -> 6-Model Ensemble Inference"
     }

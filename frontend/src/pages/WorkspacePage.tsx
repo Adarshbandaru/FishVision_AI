@@ -200,16 +200,18 @@ export const WorkspacePage: React.FC = () => {
   };
 
   const agreementCount = prediction?.consensus.agreement_count || 0;
-  const totalModels = prediction?.consensus.total_models || 5;
-  const isUnanimous = agreementCount === 5;
-  const isHighAgreement = agreementCount >= 4;
+  const totalModels = prediction?.consensus.total_models || 6;
+  const isUnanimous = agreementCount === totalModels;
+  const isHighAgreement = agreementCount >= totalModels - 2;
 
   const modelSpecs: Record<string, { family: string; params: string; res: string }> = {
-    DINOv2: { family: 'Self-Supervised Vision Transformer', params: '86M', res: '518x518' },
+    DINOv2: { family: 'Self-Supervised Vision Transformer', params: '86M', res: '224x224' },
     'ViT-B/16': { family: 'Vision Transformer', params: '86M', res: '224x224' },
-    'ConvNeXt Tiny': { family: 'Convolutional Neural Network', params: '28M', res: '224x224' },
     'Swin Tiny': { family: 'Hierarchical Shifted-Window ViT', params: '28M', res: '224x224' },
+    'ConvNeXt Tiny': { family: 'Convolutional Neural Network', params: '28M', res: '224x224' },
+    'EfficientNetV2-B0': { family: 'Fused-MBConv Neural Network', params: '7.1M', res: '224x224' },
     MobileNetV3: { family: 'Efficient Convolutional Neural Network', params: '5.4M', res: '224x224' },
+    'MobileNetV3-Large': { family: 'Efficient Convolutional Neural Network', params: '5.4M', res: '224x224' },
   };
 
   // Find maximum latency for comparative progress bar scaling
@@ -228,7 +230,7 @@ export const WorkspacePage: React.FC = () => {
             Fish Recognition Workspace
           </h1>
           <p className="text-xs text-muted mt-0.5">
-            Multi-model neural inference & taxonomic classification across 152 fish taxa.
+            Multi-model neural inference & taxonomic classification across 200 fish taxa.
           </p>
         </div>
 
@@ -245,7 +247,7 @@ export const WorkspacePage: React.FC = () => {
               }}
               className="appearance-none bg-surface-container border border-surface-highest text-xs text-on-surface pl-3 pr-8 py-2 rounded-xl focus:outline-none focus:border-primary cursor-pointer max-w-[190px] truncate"
             >
-              <option value="">Sample by Species (152)...</option>
+              <option value="">Sample by Species ({classList.length || 200})...</option>
               {classList.map((cls) => (
                 <option key={cls} value={cls}>
                   {cls}
@@ -555,25 +557,45 @@ export const WorkspacePage: React.FC = () => {
                     <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
 
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                      <div>
-                        <div className="text-[10px] font-mono uppercase tracking-wider text-primary mb-1">
-                          PRIMARY VERDICT // DINOv2 SOTA BACKBONE
-                        </div>
-                        <h2 className="text-3xl font-extrabold text-white tracking-tight">
-                          {speciesInfo?.common_name || prediction.consensus.species}
-                        </h2>
-                        <div className="text-sm italic text-muted font-serif mt-0.5">
-                          {speciesInfo?.scientific_name || prediction.consensus.species}
-                        </div>
-                      </div>
+                      {(() => {
+                        const dinov2 = prediction.results.find((r) => r.model.includes('DINOv2')) || prediction.results[0];
+                        const primarySpecies = prediction.consensus?.species || dinov2.prediction;
+                        const candidate = dinov2.top5.find((c) => c.species === primarySpecies);
+                        const displayedConfidence = dinov2.prediction === primarySpecies 
+                          ? dinov2.confidence 
+                          : (candidate ? candidate.confidence : dinov2.confidence);
 
-                      <div className="text-right sm:text-right">
-                        <div className="text-[10px] font-mono text-muted uppercase">Confidence</div>
-                        <div className="text-3xl font-bold font-mono text-secondary">
-                          {prediction.results[0].confidence.toFixed(1)}%
-                        </div>
-                        <div className="text-[10px] font-mono text-muted/70">Raw Softmax</div>
-                      </div>
+                        return (
+                          <>
+                            <div>
+                              <div className="text-[10px] font-mono uppercase tracking-wider text-primary mb-1 flex items-center gap-2">
+                                <span>PRIMARY VERDICT // DINOv2 SOTA BACKBONE</span>
+                                {prediction.consensus?.is_unanimous && (
+                                  <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[9px] px-1.5 py-0.2 rounded font-bold">
+                                    6/6 UNANIMOUS
+                                  </span>
+                                )}
+                              </div>
+                              <h2 className="text-3xl font-extrabold text-white tracking-tight">
+                                {speciesInfo?.common_name || primarySpecies}
+                              </h2>
+                              <div className="text-sm italic text-muted font-serif mt-0.5">
+                                {speciesInfo?.scientific_name || primarySpecies}
+                              </div>
+                            </div>
+
+                            <div className="text-right sm:text-right">
+                              <div className="text-[10px] font-mono text-muted uppercase">Confidence</div>
+                              <div className="text-3xl font-bold font-mono text-secondary">
+                                {displayedConfidence.toFixed(1)}%
+                              </div>
+                              <div className="text-[10px] font-mono text-muted/70">
+                                {dinov2.prediction === primarySpecies ? 'DINOv2 Softmax' : 'Matched Candidate'}
+                              </div>
+                            </div>
+                          </>
+                        );
+                      })()}
                     </div>
 
                     {/* Top-5 Probability Bars */}
@@ -665,7 +687,7 @@ export const WorkspacePage: React.FC = () => {
                         </h3>
                       </div>
                       <span className="text-xs font-mono text-primary font-bold">
-                        {prediction.consensus.agreement_percentage || (agreementCount / 5) * 100}% Concordance
+                        {prediction.consensus.agreement_percentage || ((agreementCount / totalModels) * 100).toFixed(1)}% Concordance
                       </span>
                     </div>
 
@@ -673,7 +695,7 @@ export const WorkspacePage: React.FC = () => {
                       {/* Agreeing Models */}
                       <div className="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/40 space-y-2">
                         <div className="flex items-center gap-1.5 text-emerald-400 font-bold font-mono text-xs">
-                          <Check className="w-4 h-4" /> Concurring Architectures ({agreementCount}/5)
+                          <Check className="w-4 h-4" /> Concurring Architectures ({agreementCount}/{totalModels})
                         </div>
                         <p className="text-[11px] text-emerald-200/80">
                           Agreed on predicted taxon: <strong>{prediction.consensus.species}</strong>
@@ -693,7 +715,7 @@ export const WorkspacePage: React.FC = () => {
                       {/* Disagreeing Models */}
                       <div className="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/40 space-y-2">
                         <div className="flex items-center gap-1.5 text-amber-400 font-bold font-mono text-xs">
-                          <X className="w-4 h-4" /> Divergent Interpretations ({5 - agreementCount}/5)
+                          <X className="w-4 h-4" /> Divergent Interpretations ({totalModels - agreementCount}/{totalModels})
                         </div>
                         {prediction.consensus.disagreeing_models &&
                         prediction.consensus.disagreeing_models.length > 0 ? (
@@ -715,7 +737,7 @@ export const WorkspacePage: React.FC = () => {
                           </div>
                         ) : (
                           <p className="text-[11px] text-muted leading-relaxed pt-1">
-                            Zero architectural disagreements detected. All five neural backbones
+                            Zero architectural disagreements detected. All six neural backbones
                             independently arrived at the exact same taxonomic species.
                           </p>
                         )}
@@ -764,13 +786,13 @@ export const WorkspacePage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* 5-Model Side-by-Side Architectural Interpretation Cards */}
+                  {/* 6-Model Side-by-Side Architectural Interpretation Cards */}
                   <div className="space-y-3">
                     <div className="text-xs font-mono uppercase tracking-wider text-muted">
-                      Full 5-Model Prediction Matrix & Top-3 Ranked Alternatives
+                      Full 6-Model Prediction Matrix & Top-3 Ranked Alternatives
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                       {prediction.results.map((m) => {
                         const isMatch = m.prediction === prediction.consensus.species;
                         const spec = modelSpecs[m.model] || {
@@ -869,7 +891,7 @@ export const WorkspacePage: React.FC = () => {
               <div className="text-sm font-bold text-white mb-1">Awaiting Specimen Analysis</div>
               <p className="text-xs text-muted max-w-sm">
                 Upload a fish image or select a specimen to evaluate with DINOv2, ViT-B/16,
-                ConvNeXt Tiny, Swin Tiny, and MobileNetV3 in our Live Model Comparison Experiment.
+                Swin Tiny, ConvNeXt Tiny, EfficientNetV2-B0, and MobileNetV3 in our Live Model Comparison Experiment.
               </p>
             </div>
           )}

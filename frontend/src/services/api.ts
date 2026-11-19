@@ -117,4 +117,10 @@ export const api = {
     });
     return res.data;
   },
+
+  // Dataset Summary
+  getDatasetSummary: async (): Promise<any> => {
+    const res = await client.get('/dataset/summary');
+    return res.data;
+  },
 };

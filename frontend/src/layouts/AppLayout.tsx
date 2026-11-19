@@ -53,8 +53,8 @@ export const AppLayout: React.FC = () => {
   const navItems = [
     { to: '/', label: 'Overview & Dashboard', icon: LayoutDashboard },
     { to: '/workspace', label: 'Recognition Workspace', icon: Microscope },
-    { to: '/catalog', label: 'Species Catalog', icon: BookOpen, badge: '152 taxa' },
-    { to: '/benchmarks', label: 'Model Benchmarks', icon: Gauge, badge: '5 models' },
+    { to: '/catalog', label: 'Species Catalog', icon: BookOpen, badge: '200 taxa' },
+    { to: '/benchmarks', label: 'Model Benchmarks', icon: Gauge, badge: '6 models' },
     { to: '/history', label: 'Prediction History', icon: History },
     { to: '/methodology', label: 'Methodology & About', icon: FileText },
   ];
@@ -75,7 +75,7 @@ export const AppLayout: React.FC = () => {
                   FishVision AI
                 </span>
                 <span className="text-[10px] font-mono bg-surface-container border border-primary/20 text-secondary px-1.5 py-0.5 rounded-full">
-                  v2.4-academic
+                  v2.2-academic
                 </span>
               </div>
               <span className="text-xs text-muted">Deep Oceanic Bio-Vision Lab</span>
@@ -131,7 +131,7 @@ export const AppLayout: React.FC = () => {
             >
               <div className="flex items-center gap-2">
                 <Sparkles className="w-3.5 h-3.5 text-primary group-hover:rotate-12 transition-transform" />
-                <span>Sample Gallery (152)</span>
+                <span>Sample Gallery (200)</span>
               </div>
               <ChevronRight className="w-3.5 h-3.5 text-muted group-hover:translate-x-0.5 transition-transform" />
             </button>
@@ -170,9 +170,9 @@ export const AppLayout: React.FC = () => {
               </span>
             </div>
           </div>
-          <div className="text-xs font-bold text-on-surface">5 / 5 Fine-Tuned Models</div>
+          <div className="text-xs font-bold text-on-surface">6 / 6 Fine-Tuned Models</div>
           <div className="text-[11px] text-muted font-mono leading-tight">
-            DINOv2, ViT-B/16, ConvNeXt, Swin, MobileNetV3
+            DINOv2, ViT-B/16, Swin, ConvNeXt, EfficientNetV2, MobileNetV3
           </div>
         </div>
       </aside>
@@ -185,7 +185,7 @@ export const AppLayout: React.FC = () => {
             <div className="hidden xl:flex items-center gap-1.5 text-xs font-mono text-muted">
               <Activity className="w-4 h-4 text-primary" />
               <span>DATASET:</span>
-              <span className="text-secondary font-bold">22,741 Benchmark Samples</span>
+              <span className="text-secondary font-bold">39,932 Benchmark Samples</span>
             </div>
 
             {/* Global Taxa Search Form */}
@@ -193,7 +193,7 @@ export const AppLayout: React.FC = () => {
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
               <input
                 type="text"
-                placeholder="Search across 152 taxa, common, or scientific names..."
+                placeholder="Search across 200 taxa, common, or scientific names..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-4 py-1.5 bg-surface-container rounded-lg border border-surface-highest text-xs text-on-surface focus:outline-none focus:border-primary placeholder:text-muted/60"
