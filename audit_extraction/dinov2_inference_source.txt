@@ -1,0 +1,54 @@
+================================================================================
+COMPONENT 4: DINOv2 PREDICTION & TOP-5 PROBABILITY CALCULATION
+Architecture: vit_base_patch14_reg4_dinov2.lvd142m (ViT-Base with 4 registers, 518x518)
+Checkpoint: checkpoints/DINOv2_MasterBest_152.pth (346.8 MB)
+================================================================================
+
+--- CONFIGURATION SPEC (models/model_config.json lines 6-13) ---
+   6:     {
+   7:       "key": "DINOv2",
+   8:       "name": "DINOv2",
+   9:       "architecture": "vit_base_patch14_reg4_dinov2.lvd142m",
+  10:       "filename": "checkpoints/DINOv2_MasterBest_152.pth",
+  11:       "image_size": 518,
+  12:       "transform": "resize_square"
+  13:     },
+
+--- PREPROCESSING / TTA SCRIPT (backend/model_service.py lines 61-71) ---
+  61: def _get_tta_batches(image: Image.Image, spec: dict):
+  62:     """Generates both Full-Square Resize and Aspect-Preserving CenterCrop views."""
+  63:     size = spec["image_size"]
+  64:     tf_square = transforms.Compose([
+  65:         transforms.Resize((size, size)),
+  66:         transforms.ToTensor(),
+  67:         transforms.Normalize(MEAN, STD)
+  68:     ])
+  69:     if spec["key"] == "DINOv2":
+  70:         return tf_square(image).unsqueeze(0)
+  71:     
+
+--- MODEL INITIALIZATION WITH 518 IMG_SIZE (backend/model_service.py lines 110-113) ---
+ 110:     kwargs = {"pretrained": False, "num_classes": CONFIG["num_classes"]}
+ 111:     if key == "DINOv2":
+ 112:         kwargs["img_size"] = 518
+ 113:     model = timm.create_model(spec["architecture"], **kwargs)
+
+--- INFERENCE EXECUTION, SOFTMAX & TOP-5 (backend/model_service.py lines 121-138) ---
+ 121: def predict_one(image: Image.Image, spec: dict, top_k=5):
+ 122:     import time
+ 123:     t0 = time.perf_counter()
+ 124:     classes = get_classes()
+ 125:     with _lock:
+ 126:         model = _load_model(spec)
+ 127:         x = _get_tta_batches(image.convert("RGB"), spec)
+ 128:         with torch.inference_mode():
+ 129:             logits = model(x)
+ 130:             probs = torch.softmax(logits, dim=1).mean(dim=0)
+ 131:         k = min(top_k, len(classes))
+ 132:         values, indices = torch.topk(probs, k=k)
+ 133:         top = [{"species": classes[int(i)], "confidence": round(float(v)*100, 4)}
+ 134:                for v, i in zip(values, indices)]
+ 135:         t1 = time.perf_counter()
+ 136:         return {"model": spec["name"], "prediction": top[0]["species"],
+ 137:                 "confidence": top[0]["confidence"], "top5": top,
+ 138:                 "latency_ms": round((t1 - t0) * 1000, 1)}

@@ -1,0 +1,154 @@
+================================================================================
+COMPONENT 11: ENSEMBLE AGREEMENT & MAJORITY-VOTING LOGIC
+Backend: backend/main.py lines 111-135
+Frontend: frontend/src/pages/WorkspacePage.tsx lines 202-206, 498-548, 658-724
+================================================================================
+
+--- SERVER MAJORITY-VOTING & CONSENSUS (backend/main.py lines 111-135) ---
+ 111:         # Determine agreement and consensus
+ 112:         predictions = [r["prediction"] for r in results]
+ 113:         most_common = max(set(predictions), key=predictions.count)
+ 114:         agreement_count = predictions.count(most_common)
+ 115:         agreeing_models = [r["model"] for r in results if r["prediction"] == most_common]
+ 116:         disagreeing_models = [
+ 117:             {"model": r["model"], "predicted": r["prediction"], "confidence": r["confidence"]}
+ 118:             for r in results if r["prediction"] != most_common
+ 119:         ]
+ 120:         total_latency = sum(r.get("latency_ms", 0.0) for r in results)
+ 121:         
+ 122:         return {
+ 123:             "results": results,
+ 124:             "best_model": "DINOv2",
+ 125:             "consensus": {
+ 126:                 "species": most_common,
+ 127:                 "agreement_count": agreement_count,
+ 128:                 "total_models": len(results),
+ 129:                 "is_unanimous": agreement_count == len(results),
+ 130:                 "has_disagreement": agreement_count < len(results),
+ 131:                 "agreeing_models": agreeing_models,
+ 132:                 "disagreeing_models": disagreeing_models,
+ 133:                 "agreement_percentage": round((agreement_count / len(results)) * 100, 1)
+ 134:             },
+ 135:             "total_latency_ms": round(total_latency, 1),
+
+--- FRONTEND CONSENSUS BANNER (frontend/src/pages/WorkspacePage.tsx lines 498-548) ---
+ 498:               {/* Consensus Banner */}
+ 499:               <div
+ 500:                 className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+ 501:                   isUnanimous
+ 502:                     ? 'bg-emerald-950/40 border-emerald-500/70 text-emerald-200'
+ 503:                     : isHighAgreement
+ 504:                     ? 'bg-cyan-950/40 border-cyan-500/70 text-cyan-200'
+ 505:                     : 'bg-amber-950/40 border-amber-500/70 text-amber-200'
+ 506:                 }`}
+ 507:               >
+ 508:                 <div className="flex items-center gap-3">
+ 509:                   {isUnanimous ? (
+ 510:                     <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+ 511:                   ) : isHighAgreement ? (
+ 512:                     <CheckCircle2 className="w-6 h-6 text-cyan-400 shrink-0" />
+ 513:                   ) : (
+ 514:                     <AlertTriangle className="w-6 h-6 text-amber-400 shrink-0" />
+ 515:                   )}
+ 516:                   <div>
+ 517:                     <div className="text-sm font-bold flex items-center gap-2">
+ 518:                       <span>
+ 519:                         Ensemble Consensus: {agreementCount} of {totalModels} Models Agree
+ 520:                       </span>
+ 521:                       <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/40">
+ 522:                         {isUnanimous ? 'Unanimous' : isHighAgreement ? 'Strong Majority' : 'Split Verdict'}
+ 523:                       </span>
+ 524:                     </div>
+ 525:                     <p className="text-xs opacity-90 mt-0.5">
+ 526:                       {isUnanimous
+ 527:                         ? 'All five architectures independently converged on this taxonomic class.'
+ 528:                         : isHighAgreement
+ 529:                         ? 'Four models agree on the primary classification.'
+ 530:                         : 'Noticeable divergence among backbones. Softmax confidence is uncalibrated.'}
+ 531:                     </p>
+ 532:                   </div>
+ 533:                 </div>
+ 534: 
+ 535:                 <div className="flex items-center gap-3 text-xs font-mono opacity-80 shrink-0">
+ 536:                   {prediction.total_latency_ms ? (
+ 537:                     <span className="flex items-center gap-1 text-primary">
+ 538:                       <Zap className="w-3.5 h-3.5" />
+ 539:                       <span>{prediction.total_latency_ms}ms total</span>
+ 540:                     </span>
+ 541:                   ) : inferenceTimeMs ? (
+ 542:                     <span className="flex items-center gap-1">
+ 543:                       <Clock className="w-3.5 h-3.5" />
+ 544:                       <span>{inferenceTimeMs}ms</span>
+ 545:                     </span>
+ 546:                   ) : null}
+ 547:                 </div>
+ 548:               </div>
+
+--- FRONTEND DISAGREEMENT BREAKDOWN (frontend/src/pages/WorkspacePage.tsx lines 658-724) ---
+ 658:                   {/* Agreement vs Disagreements Panel */}
+ 659:                   <div className="p-5 rounded-2xl bg-surface-low border border-surface-highest space-y-4">
+ 660:                     <div className="flex items-center justify-between">
+ 661:                       <div className="flex items-center gap-2">
+ 662:                         <Split className="w-5 h-5 text-secondary" />
+ 663:                         <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+ 664:                           Live Agreement & Disagreement Breakdown
+ 665:                         </h3>
+ 666:                       </div>
+ 667:                       <span className="text-xs font-mono text-primary font-bold">
+ 668:                         {prediction.consensus.agreement_percentage || (agreementCount / 5) * 100}% Concordance
+ 669:                       </span>
+ 670:                     </div>
+ 671: 
+ 672:                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+ 673:                       {/* Agreeing Models */}
+ 674:                       <div className="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/40 space-y-2">
+ 675:                         <div className="flex items-center gap-1.5 text-emerald-400 font-bold font-mono text-xs">
+ 676:                           <Check className="w-4 h-4" /> Concurring Architectures ({agreementCount}/5)
+ 677:                         </div>
+ 678:                         <p className="text-[11px] text-emerald-200/80">
+ 679:                           Agreed on predicted taxon: <strong>{prediction.consensus.species}</strong>
+ 680:                         </p>
+ 681:                         <div className="flex flex-wrap gap-1.5 pt-1">
+ 682:                           {(prediction.consensus.agreeing_models || []).map((name) => (
+ 683:                             <span
+ 684:                               key={name}
+ 685:                               className="px-2 py-0.5 rounded-full bg-emerald-900/60 border border-emerald-500/50 text-[10px] font-mono text-emerald-300 font-semibold"
+ 686:                             >
+ 687:                               {name}
+ 688:                             </span>
+ 689:                           ))}
+ 690:                         </div>
+ 691:                       </div>
+ 692: 
+ 693:                       {/* Disagreeing Models */}
+ 694:                       <div className="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/40 space-y-2">
+ 695:                         <div className="flex items-center gap-1.5 text-amber-400 font-bold font-mono text-xs">
+ 696:                           <X className="w-4 h-4" /> Divergent Interpretations ({5 - agreementCount}/5)
+ 697:                         </div>
+ 698:                         {prediction.consensus.disagreeing_models &&
+ 699:                         prediction.consensus.disagreeing_models.length > 0 ? (
+ 700:                           <div className="space-y-1.5 pt-1">
+ 701:                             {prediction.consensus.disagreeing_models.map((dm) => (
+ 702:                               <div
+ 703:                                 key={dm.model}
+ 704:                                 className="p-2 rounded-lg bg-black/40 border border-amber-500/30 flex items-center justify-between text-[11px]"
+ 705:                               >
+ 706:                                 <div>
+ 707:                                   <span className="font-bold text-amber-300">{dm.model}:</span>{' '}
+ 708:                                   <span className="text-on-surface">{dm.predicted}</span>
+ 709:                                 </div>
+ 710:                                 <span className="font-mono text-amber-400 font-bold">
+ 711:                                   {dm.confidence.toFixed(1)}%
+ 712:                                 </span>
+ 713:                               </div>
+ 714:                             ))}
+ 715:                           </div>
+ 716:                         ) : (
+ 717:                           <p className="text-[11px] text-muted leading-relaxed pt-1">
+ 718:                             Zero architectural disagreements detected. All five neural backbones
+ 719:                             independently arrived at the exact same taxonomic species.
+ 720:                           </p>
+ 721:                         )}
+ 722:                       </div>
+ 723:                     </div>
+ 724:                   </div>

@@ -1,0 +1,62 @@
+================================================================================
+COMPONENT 9: MODEL CHECKPOINT LOADING & RAM CACHING
+File: backend/model_service.py lines 13-16, 81-120
+File: backend/config.py lines 1-11
+================================================================================
+
+--- CONFIGURATION & DEVICE BINDING (backend/config.py lines 1-11) ---
+   1: import json
+   2: from pathlib import Path
+   3: from dotenv import load_dotenv
+   4: import os
+   5: 
+   6: ROOT = Path(__file__).resolve().parents[1]
+   7: load_dotenv(ROOT / ".env")
+   8: HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
+   9: HF_REPO_ID = os.getenv("HF_REPO_ID", "bandaruadarsh/fishvision-final-experiment").strip()
+  10: CONFIG = json.loads((ROOT / "models" / "model_config.json").read_text(encoding="utf-8"))
+  11: DEVICE = "cpu"
+
+--- STATE DICT NORMALIZATION & CLEANING (backend/model_service.py lines 81-98) ---
+  81: def _state_dict(raw):
+  82:     if isinstance(raw, dict):
+  83:         for key in ("model_state_dict", "state_dict", "model", "model_state", "net"):
+  84:             if key in raw and isinstance(raw[key], dict):
+  85:                 raw = raw[key]
+  86:                 break
+  87:     if not isinstance(raw, dict):
+  88:         raise RuntimeError("Unsupported checkpoint format.")
+  89:     cleaned = {}
+  90:     for key, value in raw.items():
+  91:         while key.startswith("module."):
+  92:             key = key[len("module."):]
+  93:         if torch.is_tensor(value):
+  94:             cleaned[key] = value
+  95:     if not cleaned:
+  96:         raise RuntimeError("No tensor weights found in checkpoint.")
+  97:     return cleaned
+  98: 
+
+--- LAZY MODEL LOADER & RAM CACHING (backend/model_service.py lines 99-120) ---
+  99: def _load_model(spec):
+ 100:     key = spec["key"]
+ 101:     if key in _model_cache:
+ 102:         return _model_cache[key]
+ 103:         
+ 104:     local_path = ROOT / spec["filename"]
+ 105:     if local_path.exists():
+ 106:         path = str(local_path)
+ 107:     else:
+ 108:         path = hf_hub_download(repo_id=HF_REPO_ID, filename=spec["filename"],
+ 109:                                repo_type="model", token=HF_TOKEN or None)
+ 110:     kwargs = {"pretrained": False, "num_classes": CONFIG["num_classes"]}
+ 111:     if key == "DINOv2":
+ 112:         kwargs["img_size"] = 518
+ 113:     model = timm.create_model(spec["architecture"], **kwargs)
+ 114:     raw = torch.load(path, map_location="cpu", weights_only=False)
+ 115:     state = _state_dict(raw)
+ 116:     model.load_state_dict(state, strict=True)
+ 117:     model.eval()
+ 118:     _model_cache[key] = model
+ 119:     return model
+ 120: 

@@ -1,0 +1,64 @@
+================================================================================
+COMPONENT 8: MOBILENETV3 INFERENCE & V3 DISTILLED MODEL STATUS
+Architecture: mobilenetv3_large_100 (Efficient Mobile ConvNet)
+Checkpoint: checkpoints/MobileNetV3_Best_152.pth (17.8 MB)
+================================================================================
+
+--- STATUS OF V3 MODEL (DINOv2-distilled MobileNetV3) ---
+STATUS: NOT IMPLEMENTED IN CURRENT CODEBASE.
+AUDIT VERIFICATION:
+- The codebase contains only the 5 standard fine-tuned baseline checkpoints.
+- No DINOv2-distilled MobileNetV3 model checkpoint or distillation training script exists in the repository.
+- The current MobileNetV3 model in production is standard fine-tuned mobilenetv3_large_100.
+
+--- ACTIVE MOBILENETV3 CONFIGURATION SPEC (models/model_config.json lines 38-45) ---
+  38:     {
+  39:       "key": "MobileNetV3",
+  40:       "name": "MobileNetV3",
+  41:       "architecture": "mobilenetv3_large_100",
+  42:       "filename": "checkpoints/MobileNetV3_Best_152.pth",
+  43:       "image_size": 224,
+  44:       "transform": "resize_square"
+  45:     }
+
+--- 2-VIEW TTA PREPROCESSING (backend/model_service.py lines 61-80) ---
+  61: def _get_tta_batches(image: Image.Image, spec: dict):
+  62:     """Generates both Full-Square Resize and Aspect-Preserving CenterCrop views."""
+  63:     size = spec["image_size"]
+  64:     tf_square = transforms.Compose([
+  65:         transforms.Resize((size, size)),
+  66:         transforms.ToTensor(),
+  67:         transforms.Normalize(MEAN, STD)
+  68:     ])
+  69:     if spec["key"] == "DINOv2":
+  70:         return tf_square(image).unsqueeze(0)
+  71:     
+  72:     # For 224x224 models: combine full-fish square view + center-crop view
+  73:     tf_crop = transforms.Compose([
+  74:         transforms.Resize(256),
+  75:         transforms.CenterCrop(size),
+  76:         transforms.ToTensor(),
+  77:         transforms.Normalize(MEAN, STD)
+  78:     ])
+  79:     return torch.stack([tf_square(image), tf_crop(image)], dim=0)
+  80: 
+
+--- MODEL INVOCATION & TIMING (backend/model_service.py lines 121-138) ---
+ 121: def predict_one(image: Image.Image, spec: dict, top_k=5):
+ 122:     import time
+ 123:     t0 = time.perf_counter()
+ 124:     classes = get_classes()
+ 125:     with _lock:
+ 126:         model = _load_model(spec)
+ 127:         x = _get_tta_batches(image.convert("RGB"), spec)
+ 128:         with torch.inference_mode():
+ 129:             logits = model(x)
+ 130:             probs = torch.softmax(logits, dim=1).mean(dim=0)
+ 131:         k = min(top_k, len(classes))
+ 132:         values, indices = torch.topk(probs, k=k)
+ 133:         top = [{"species": classes[int(i)], "confidence": round(float(v)*100, 4)}
+ 134:                for v, i in zip(values, indices)]
+ 135:         t1 = time.perf_counter()
+ 136:         return {"model": spec["name"], "prediction": top[0]["species"],
+ 137:                 "confidence": top[0]["confidence"], "top5": top,
+ 138:                 "latency_ms": round((t1 - t0) * 1000, 1)}
