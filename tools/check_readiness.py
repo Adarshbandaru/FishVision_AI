@@ -35,7 +35,7 @@ def check_backend_health(url):
         with urllib.request.urlopen(req, timeout=2) as resp:
             if resp.status == 200:
                 body = json.loads(resp.read().decode("utf-8"))
-                return body.get("models") == 5 or body.get("status") == "ok"
+                return body.get("models") == 6 or body.get("status") == "ok"
     except Exception:
         pass
     return False
@@ -55,7 +55,7 @@ def check_frontend_proxy(url):
         with urllib.request.urlopen(req, timeout=2) as resp:
             if resp.status == 200:
                 body = json.loads(resp.read().decode("utf-8"))
-                return body.get("models") == 5 or body.get("status") == "ok"
+                return body.get("models") == 6 or body.get("status") == "ok"
     except Exception:
         pass
     return False

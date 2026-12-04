@@ -69,6 +69,20 @@ ehthumbs.db
 # Hugging Face Local Cache
 .cache/
 
+# Model Checkpoints & Large Weights
+*.pt
+*.pth
+checkpoints/dinov2/
+checkpoints/vit_b16/
+checkpoints/swin_tiny/
+checkpoints/convnext_tiny/
+checkpoints/efficientnetv2_b0/
+checkpoints/mobilenetv3_large/
+checkpoints/download_verification_summary.json
+
+# Release / Backup Archives
+*.zip
+
 # Local runtime files
 logs/runtime/*.pid
 logs/runtime/runtime.json

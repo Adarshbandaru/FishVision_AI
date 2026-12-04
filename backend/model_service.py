@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import gc, json, threading
 import torch
 import timm
@@ -7,18 +8,22 @@ from torchvision import transforms
 from huggingface_hub import hf_hub_download
 from .config import CONFIG, HF_TOKEN, HF_REPO_ID, DEVICE, ROOT
 
-torch.set_num_threads(max(1, min(4, __import__("os").cpu_count() or 2)))
+torch.set_num_threads(max(1, min(4, os.cpu_count() or 2)))
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
 _lock = threading.Lock()
 _classes = None
-_model_cache = {}  # Caches loaded models in RAM for instant inference
+_model_cache = {}  # Caches loaded models in RAM with smart bounded eviction
 
 def get_classes():
     global _classes
     if _classes is not None:
         return _classes
-    candidates = CONFIG.get("class_mapping_candidates", [])
+    candidates = CONFIG.get("class_mapping_candidates", [
+        "data/india200_class_mapping.json",
+        "checkpoints/dinov2/class_mapping.json",
+        "data/class_mapping.json"
+    ])
     for remote in candidates:
         try:
             local_candidate = ROOT / remote
@@ -44,26 +49,25 @@ def get_classes():
         except Exception:
             pass
     if _classes is None:
-        cfg = next(x for x in CONFIG["models"] if x["key"] == "ViT-B/16")
-        local_ckpt = ROOT / cfg["filename"]
-        if local_ckpt.exists():
-            ckpt_path = str(local_ckpt)
-        else:
-            ckpt_path = hf_hub_download(repo_id=HF_REPO_ID, filename=cfg["filename"],
-                                        repo_type="model", token=HF_TOKEN or None)
-        raw = torch.load(ckpt_path, map_location="cpu", weights_only=False)
-        if isinstance(raw, dict) and isinstance(raw.get("class_to_idx"), dict):
-            _classes = [k for k, v in sorted(raw["class_to_idx"].items(), key=lambda x: x[1])]
+        for candidate_ckpt in [
+            ROOT / "checkpoints/dinov2/best_dinov2_india200.pt",
+            ROOT / "checkpoints/best_dinov2_india200.pt"
+        ]:
+            if candidate_ckpt.exists():
+                raw = torch.load(candidate_ckpt, map_location="cpu", weights_only=False)
+                if isinstance(raw, dict) and isinstance(raw.get("class_to_idx"), dict):
+                    _classes = [k for k, v in sorted(raw["class_to_idx"].items(), key=lambda x: x[1])]
+                    break
     if not _classes or len(_classes) != 200:
         raise RuntimeError(
             "Could not recover the 200-class canonical mapping. "
-            "Ensure data/india200_class_mapping.json exists or is available in the HF repo."
+            "Ensure data/india200_class_mapping.json exists or is available in the checkpoints directory."
         )
     return _classes
 
 def _get_tta_batches(image: Image.Image, spec: dict):
     """Generates both Full-Square Resize and Aspect-Preserving CenterCrop views."""
-    size = spec["image_size"]
+    size = spec.get("image_size", 224)
     tf_square = transforms.Compose([
         transforms.Resize((size, size)),
         transforms.ToTensor(),
@@ -80,7 +84,7 @@ def _get_tta_batches(image: Image.Image, spec: dict):
 
 def _state_dict(raw):
     if isinstance(raw, dict):
-        for key in ("model_state_dict", "state_dict", "model", "model_state", "net"):
+        for key in ("model", "model_state_dict", "state_dict", "model_state", "net"):
             if key in raw and isinstance(raw[key], dict):
                 raw = raw[key]
                 break
@@ -96,30 +100,55 @@ def _state_dict(raw):
         raise RuntimeError("No tensor weights found in checkpoint.")
     return cleaned
 
+def _resolve_checkpoint_path(spec: dict) -> Path:
+    local_path = ROOT / spec["filename"]
+    if local_path.exists():
+        return local_path
+    
+    fname = Path(spec["filename"]).name
+    slug = spec.get("slug", "")
+    alt_paths = [
+        ROOT / "checkpoints" / slug / fname,
+        ROOT / "checkpoints" / fname
+    ]
+    for ap in alt_paths:
+        if ap.exists():
+            return ap
+            
+    # Try Hugging Face download
+    try:
+        remote_file = f"experiments/V2.2/{slug.upper()}/{fname}"
+        path = hf_hub_download(repo_id=HF_REPO_ID, filename=remote_file,
+                               repo_type="model", token=HF_TOKEN or None)
+        return Path(path)
+    except Exception:
+        raise RuntimeError(
+            f"V2.2 checkpoint not found at {local_path}. "
+            f"Place the 200-class checkpoint for {spec['name']} in checkpoints/{slug}/. "
+            f"The existing 152-class checkpoints cannot be used for 200-class inference."
+        )
+
 def _load_model(spec):
     key = spec["key"]
     if key in _model_cache:
         return _model_cache[key]
 
-    local_path = ROOT / spec["filename"]
-    if not local_path.exists():
-        # Try HuggingFace download
-        try:
-            path = hf_hub_download(repo_id=HF_REPO_ID, filename=spec["filename"],
-                                   repo_type="model", token=HF_TOKEN or None)
-        except Exception:
-            raise RuntimeError(
-                f"V2.2 checkpoint not found at {local_path}. "
-                f"Place the 200-class checkpoint for {spec['name']} in checkpoints/. "
-                f"The existing 152-class checkpoints cannot be used for 200-class inference."
-            )
-    else:
-        path = str(local_path)
+    # Keep memory footprint bounded: retain champion DINOv2 plus at most one other model
+    if len(_model_cache) >= 2:
+        evict_keys = [k for k in list(_model_cache.keys()) if k != "DINOv2"]
+        for ek in evict_keys:
+            del _model_cache[ek]
+        gc.collect()
 
-    kwargs = {"pretrained": False, "num_classes": CONFIG["num_classes"]}
-    # All V2.2 models use 224x224 — no img_size override needed
+    ckpt_path = _resolve_checkpoint_path(spec)
+
+    kwargs = {"pretrained": False, "num_classes": CONFIG.get("num_classes", 200)}
+    # DINOv2 requires explicit img_size=224 because its default in timm is 518
+    if "dinov2" in spec["architecture"].lower():
+        kwargs["img_size"] = spec.get("image_size", 224)
+
     model = timm.create_model(spec["architecture"], **kwargs)
-    raw = torch.load(path, map_location="cpu", weights_only=False)
+    raw = torch.load(str(ckpt_path), map_location="cpu", weights_only=False)
     state = _state_dict(raw)
     model.load_state_dict(state, strict=True)
     model.eval()
@@ -144,3 +173,29 @@ def predict_one(image: Image.Image, spec: dict, top_k=5):
         return {"model": spec["name"], "prediction": top[0]["species"],
                 "confidence": top[0]["confidence"], "top5": top,
                 "latency_ms": round((t1 - t0) * 1000, 1)}
+
+def get_models_availability():
+    """Returns real-time availability and loaded status for all configured models."""
+    status_list = []
+    for spec in CONFIG.get("models", []):
+        try:
+            p = _resolve_checkpoint_path(spec)
+            exists = p.exists()
+            size_mb = round(p.stat().st_size / (1024 * 1024), 2) if exists else 0
+        except Exception:
+            exists = False
+            size_mb = 0
+            
+        status_list.append({
+            "key": spec["key"],
+            "name": spec["name"],
+            "architecture": spec["architecture"],
+            "image_size": spec.get("image_size", 224),
+            "top1_accuracy": spec.get("top1_accuracy", 0.0),
+            "top5_accuracy": spec.get("top5_accuracy", 0.0),
+            "macro_f1": spec.get("macro_f1", 0.0),
+            "available": exists,
+            "status": "loaded" if spec["key"] in _model_cache else ("available" if exists else "missing"),
+            "size_mb": size_mb
+        })
+    return status_list

@@ -55,6 +55,7 @@ export interface SpeciesMap {
 
 export interface BenchmarkMetric {
   model: string;
+  family?: string;
   accuracy: number;
   macro_precision: number;
   macro_recall: number;

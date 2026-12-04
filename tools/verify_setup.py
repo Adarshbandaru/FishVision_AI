@@ -1,5 +1,5 @@
 """
-FishVision AI — Environment & Checkpoint Verification Tool
+FishVision AI V2.2 — Environment & Checkpoint Verification Tool
 Runs during FIRST_TIME_SETUP.bat and run.bat pre-flight checks.
 """
 import sys
@@ -7,12 +7,17 @@ import os
 import json
 from pathlib import Path
 
+# Bound thread allocation to prevent OpenBLAS memory errors
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 def verify_all():
     print("=" * 70)
-    print("FISHVISION AI — SYSTEM ENVIRONMENT & CHECKPOINT AUDIT")
+    print("FISHVISION AI V2.2 — SYSTEM ENVIRONMENT & CHECKPOINT AUDIT")
     print("=" * 70)
     
     # 1. Python version check
@@ -43,7 +48,7 @@ def verify_all():
         return False
 
     # 3. Model Configuration & Checkpoints
-    print("\n[3/5] Verifying 5 Model Checkpoints...")
+    print("\n[3/5] Verifying 6 Model Checkpoints (FishVision India 200)...")
     cfg_path = ROOT / "models" / "model_config.json"
     if not cfg_path.exists():
         print(f"      FAIL: Configuration file missing: {cfg_path}")
@@ -59,46 +64,36 @@ def verify_all():
         rel_fn = spec["filename"]
         local_file = ROOT / rel_fn
         
+        # Fallback check
+        if not local_file.exists():
+            fname = Path(rel_fn).name
+            slug = spec.get("slug", "")
+            alt1 = ROOT / "checkpoints" / slug / fname
+            alt2 = ROOT / "checkpoints" / fname
+            if alt1.exists():
+                local_file = alt1
+            elif alt2.exists():
+                local_file = alt2
+
         if local_file.exists():
             sz_mb = local_file.stat().st_size / (1024 * 1024)
-            print(f"      PASS: {m_name:<14} -> {rel_fn} ({sz_mb:.1f} MB)")
+            print(f"      PASS: {m_name:<18} -> {local_file.relative_to(ROOT)} ({sz_mb:.1f} MB)")
         else:
-            print(f"      MISSING: {m_name:<14} -> {rel_fn}")
+            print(f"      MISSING: {m_name:<18} -> {rel_fn}")
             missing_models.append(spec)
             
-    # Try downloading missing checkpoints if HuggingFace is available
     if missing_models:
-        print(f"\n      Attempting to retrieve {len(missing_models)} missing checkpoint(s) via Hugging Face...")
-        try:
-            from huggingface_hub import hf_hub_download
-            from backend.config import HF_REPO_ID, HF_TOKEN
-            for spec in list(missing_models):
-                print(f"      Downloading {spec['filename']} from {HF_REPO_ID}...")
-                p = hf_hub_download(repo_id=HF_REPO_ID, filename=spec["filename"], repo_type="model", token=HF_TOKEN or None)
-                target = ROOT / spec["filename"]
-                target.parent.mkdir(parents=True, exist_ok=True)
-                import shutil
-                shutil.copy2(p, target)
-                sz_mb = target.stat().st_size / (1024 * 1024)
-                print(f"      Successfully downloaded: {spec['name']} ({sz_mb:.1f} MB)")
-                missing_models.remove(spec)
-        except Exception as dl_err:
-            print(f"      Could not auto-download from Hugging Face: {dl_err}")
-            
-    if missing_models:
-        print("\n      ACTION REQUIRED: Place the missing .pth files in checkpoints/:")
-        for m in missing_models:
-            print(f"        - {m['filename']}")
+        print(f"\n      MISSING {len(missing_models)} checkpoint(s). Run 'python tools/download_all_checkpoints.py'")
         return False
 
     # 4. Canonical Class Mapping
-    print("\n[4/5] Verifying Canonical 152-Class Mapping...")
+    print("\n[4/5] Verifying Canonical 200-Class Mapping...")
     try:
         from backend.model_service import get_classes
         classes = get_classes()
         print(f"      PASS: Loaded {len(classes)} canonical classes.")
-        if len(classes) != 152:
-            print(f"      FAIL: Expected 152 classes, got {len(classes)}.")
+        if len(classes) != 200:
+            print(f"      FAIL: Expected 200 classes, got {len(classes)}.")
             return False
     except Exception as e:
         print(f"      FAIL: Could not load canonical class mapping: {e}")
@@ -110,21 +105,21 @@ def verify_all():
         m_name = spec["name"]
         arch = spec["architecture"]
         try:
-            kwargs = {"pretrained": False, "num_classes": cfg["num_classes"]}
-            if spec["key"] == "DINOv2":
-                kwargs["img_size"] = 518
+            kwargs = {"pretrained": False, "num_classes": cfg.get("num_classes", 200)}
+            if "dinov2" in arch.lower():
+                kwargs["img_size"] = spec.get("image_size", 224)
             test_m = timm.create_model(arch, **kwargs)
-            print(f"      PASS: {m_name:<14} constructed successfully ({arch})")
+            print(f"      PASS: {m_name:<18} constructed successfully ({arch})")
+            del test_m
         except Exception as e:
             print(f"      FAIL: Could not construct {m_name}: {e}")
             return False
 
     print("\n" + "=" * 70)
-    print("ALL VERIFICATION CHECKS PASSED — SYSTEM READY FOR INFERENCE")
+    print("ALL VERIFICATION CHECKS PASSED — FISHVISION V2.2 READY FOR INFERENCE")
     print("=" * 70)
     return True
 
 if __name__ == "__main__":
     success = verify_all()
     sys.exit(0 if success else 1)
-

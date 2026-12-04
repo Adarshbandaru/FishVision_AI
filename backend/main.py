@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError
 
 from .config import CONFIG, DEVICE, HF_TOKEN, HF_REPO_ID, ROOT
-from .model_service import predict_one, get_classes
+from .model_service import predict_one, get_classes, get_models_availability
 from .cv_service import get_cv_status, detect_fish_roi, segment_fish_mask, extract_primary_crop
 
 app = FastAPI(
@@ -30,17 +30,16 @@ app.add_middleware(
 
 DATA_DIR = ROOT / "data"
 
-# V2.2: prefer india200-prefixed files, fall back to legacy names
-_india200_species = DATA_DIR / "india200_species_metadata.json"
-_legacy_species = DATA_DIR / "species_metadata.json"
-SPECIES_META_PATH = _india200_species if _india200_species.exists() else _legacy_species
+# V2.2 Canonical Metadata & Sample Paths
+SPECIES_META_PATH = DATA_DIR / "india200_species_metadata.json"
+VERIFIED_METRICS_PATH = DATA_DIR / "india200_verified_metrics.json"
 
-_india200_metrics = DATA_DIR / "india200_verified_metrics.json"
-_legacy_metrics = DATA_DIR / "verified_metrics.json"
-VERIFIED_METRICS_PATH = _india200_metrics if _india200_metrics.exists() else _legacy_metrics
+SAMPLE_DATA_ROOT = ROOT / "sample-data"
+SAMPLE_DATA_IMAGES = SAMPLE_DATA_ROOT / "images"
+SAMPLE_DATA_MANIFEST = SAMPLE_DATA_ROOT / "manifest.json"
 
-SAMPLES_DIR = DATA_DIR / "demo_samples"
-SAMPLE_MANIFEST_PATH = SAMPLES_DIR / "sample_manifest.json"
+SAMPLES_DIR = SAMPLE_DATA_IMAGES
+SAMPLE_MANIFEST_PATH = SAMPLE_DATA_MANIFEST
 
 _species_cache = None
 _metrics_cache = None
@@ -68,7 +67,13 @@ def load_sample_manifest():
     global _sample_manifest_cache
     if _sample_manifest_cache is None:
         if SAMPLE_MANIFEST_PATH.exists():
-            _sample_manifest_cache = json.loads(SAMPLE_MANIFEST_PATH.read_text(encoding="utf-8"))
+            data = json.loads(SAMPLE_MANIFEST_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and "samples" in data:
+                _sample_manifest_cache = data["samples"]
+            elif isinstance(data, list):
+                _sample_manifest_cache = data
+            else:
+                _sample_manifest_cache = []
         else:
             _sample_manifest_cache = []
     return _sample_manifest_cache
@@ -79,25 +84,31 @@ def load_sample_manifest():
 # ---------------------------------------------------------------------------
 
 @app.get("/health")
+@app.get("/api/health")
 def health():
+    avail = get_models_availability()
+    all_avail = all(m["available"] for m in avail)
     return {
         "status": "ok",
         "device": DEVICE,
         "repo_id": HF_REPO_ID,
         "hf_token_configured": bool(HF_TOKEN),
-        "models": len(CONFIG["models"]),
+        "models": len(CONFIG.get("models", [])),
         "cv_support": True,
         "version": "V2.2",
         "dataset": "FishVision India 200",
         "num_classes": CONFIG.get("num_classes", 200),
-        "checkpoints_available": CONFIG.get("checkpoints_available", False)
+        "checkpoints_available": all_avail,
+        "models_status": {m["name"]: m["status"] for m in avail}
     }
 
 @app.get("/models")
+@app.get("/api/models")
 def models():
-    return {"models": [{k: v for k, v in x.items() if k != "filename"} for x in CONFIG["models"]]}
+    return {"models": get_models_availability()}
 
 @app.get("/classes")
+@app.get("/api/classes")
 def classes():
     try:
         cls_list = get_classes()
@@ -106,19 +117,24 @@ def classes():
         raise HTTPException(503, str(e))
 
 @app.get("/dataset/summary")
+@app.get("/api/dataset/summary")
 def dataset_summary():
     """Returns dataset statistics for FishVision India 200 V2.2."""
+    avail = get_models_availability()
+    all_avail = all(m["available"] for m in avail)
     return {
         "name": CONFIG.get("dataset", "FishVision India 200"),
         "version": CONFIG.get("version", "V2.2"),
         "num_classes": CONFIG.get("num_classes", 200),
-        "checkpoints_available": CONFIG.get("checkpoints_available", False),
+        "checkpoints_available": all_avail,
         "checkpoints_note": CONFIG.get("checkpoints_note", ""),
         "models_count": len(CONFIG.get("models", [])),
+        "models_status": {m["name"]: m["status"] for m in avail}
     }
 
 @app.post("/predict")
-async def predict(file: UploadFile = File(...)):
+@app.post("/api/predict")
+async def predict(file: UploadFile = File(...), model: Optional[str] = Query(None)):
     if file.content_type not in ("image/jpeg", "image/png", "image/webp", "image/bmp"):
         raise HTTPException(400, "Upload a JPG, PNG, WEBP or BMP image.")
     data = await file.read()
@@ -129,8 +145,17 @@ async def predict(file: UploadFile = File(...)):
     except (UnidentifiedImageError, OSError):
         raise HTTPException(400, "The uploaded file is not a valid image.")
     try:
+        target_specs = CONFIG["models"]
+        if model:
+            target_specs = [
+                m for m in CONFIG["models"]
+                if model.lower() in (m["key"].lower(), m["name"].lower(), m.get("slug", "").lower())
+            ]
+            if not target_specs:
+                raise HTTPException(404, f"Model '{model}' not found in registry.")
+
         results = []
-        for spec in CONFIG["models"]:
+        for spec in target_specs:
             try:
                 results.append(predict_one(image, spec, top_k=5))
             except RuntimeError as e:
@@ -180,12 +205,14 @@ async def predict(file: UploadFile = File(...)):
 # ---------------------------------------------------------------------------
 
 @app.get("/species")
+@app.get("/api/species")
 def get_all_species():
     """Returns metadata for all 200 fish species."""
     meta = load_species_metadata()
     return {"count": len(meta), "species": meta}
 
 @app.get("/species/{species_name}")
+@app.get("/api/species/{species_name}")
 def get_single_species(species_name: str):
     """Returns metadata for a specific species by class name."""
     meta = load_species_metadata()
@@ -198,6 +225,9 @@ def get_single_species(species_name: str):
     raise HTTPException(404, f"Species '{species_name}' not found in metadata catalog.")
 
 @app.get("/benchmarks")
+@app.get("/benchmark")
+@app.get("/api/benchmarks")
+@app.get("/api/benchmark")
 def get_benchmarks():
     """Returns verified evaluation metrics across the 6 models."""
     return load_verified_metrics()
@@ -209,19 +239,26 @@ def get_benchmarks():
 
 @app.get("/samples/manifest")
 @app.get("/samples/gallery")
+@app.get("/api/samples/manifest")
+@app.get("/api/samples/gallery")
 def get_samples_manifest():
     """Returns the full manifest of genuine 200-class sample specimens."""
     samples = load_sample_manifest()
     return {"total": len(samples), "samples": samples}
 
 @app.get("/samples/random")
+@app.get("/api/samples/random")
 def get_random_sample(species: Optional[str] = Query(None, description="Optional class_name filter")):
     """Returns a random authentic specimen, optionally filtered by species."""
     samples = load_sample_manifest()
     if not samples:
         raise HTTPException(404, "No sample specimens available.")
     if species:
-        matching = [s for s in samples if s["class_name"].lower() == species.lower()]
+        matching = [
+            s for s in samples
+            if s.get("class_name", "").lower() == species.lower()
+            or s.get("scientific_name", "").lower() == species.lower()
+        ]
         if not matching:
             raise HTTPException(404, f"No samples found for species '{species}'.")
         chosen = random.choice(matching)
@@ -230,11 +267,12 @@ def get_random_sample(species: Optional[str] = Query(None, description="Optional
     return chosen
 
 @app.get("/samples/image/{filename}")
+@app.get("/api/samples/image/{filename}")
 def get_sample_image(filename: str):
     """Serves the authentic sample image file directly."""
     # Prevent directory traversal
     clean_filename = Path(filename).name
-    image_path = SAMPLES_DIR / clean_filename
+    image_path = SAMPLE_DATA_IMAGES / clean_filename
     if not image_path.exists():
         raise HTTPException(404, f"Sample image '{clean_filename}' not found.")
     return FileResponse(image_path, media_type="image/jpeg")
@@ -245,11 +283,13 @@ def get_sample_image(filename: str):
 # ---------------------------------------------------------------------------
 
 @app.get("/cv/status")
+@app.get("/api/cv/status")
 def cv_status():
     """Returns status of detection and segmentation modules."""
     return get_cv_status()
 
 @app.post("/cv/detect")
+@app.post("/api/cv/detect")
 async def cv_detect(file: UploadFile = File(...)):
     """Detects fish specimen bounding boxes in the uploaded image."""
     data = await file.read()
@@ -261,6 +301,7 @@ async def cv_detect(file: UploadFile = File(...)):
     return {"detections": detections, "count": len(detections)}
 
 @app.post("/cv/segment")
+@app.post("/api/cv/segment")
 async def cv_segment(file: UploadFile = File(...)):
     """Computes contour segmentation mask for the specimen."""
     data = await file.read()
@@ -272,6 +313,7 @@ async def cv_segment(file: UploadFile = File(...)):
     return result
 
 @app.post("/cv/analyze-combined")
+@app.post("/api/cv/analyze-combined")
 async def cv_analyze_combined(file: UploadFile = File(...)):
     """
     Combined Pipeline:

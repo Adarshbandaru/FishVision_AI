@@ -19,6 +19,7 @@
     {
       "model": "DINOv2",
       "architecture": "vit_base_patch14_reg4_dinov2.lvd142m",
+      "family": "Self-Supervised Vision Transformer",
       "test_images": 6182,
       "num_classes": 200,
       "top1_accuracy": 92.12229052086704,
@@ -35,11 +36,13 @@
       "macro_precision": 92.48,
       "macro_recall": 92.43,
       "accuracy": 92.12229052086704,
-      "weighted_f1": null
+      "weighted_f1": 92.10120507,
+      "weighted_f1_display": 92.10
     },
     {
       "model": "ViT_B16",
       "architecture": "vit_base_patch16_224",
+      "family": "Vision Transformer",
       "test_images": 6182,
       "num_classes": 200,
       "top1_accuracy": 88.43416370106762,
@@ -56,11 +59,13 @@
       "macro_precision": 88.85,
       "macro_recall": 88.76,
       "accuracy": 88.43416370106762,
-      "weighted_f1": null
+      "weighted_f1": 88.38522803,
+      "weighted_f1_display": 88.39
     },
     {
       "model": "Swin_Tiny",
       "architecture": "swin_tiny_patch4_window7_224.ms_in22k_ft_in1k",
+      "family": "Hierarchical Windowed Vision Transformer",
       "test_images": 6182,
       "num_classes": 200,
       "top1_accuracy": 86.68715626011,
@@ -77,11 +82,13 @@
       "macro_precision": 87.09,
       "macro_recall": 87.05,
       "accuracy": 86.68715626011,
-      "weighted_f1": null
+      "weighted_f1": 86.65069353,
+      "weighted_f1_display": 86.65
     },
     {
       "model": "ConvNeXt_Tiny",
       "architecture": "convnext_tiny.fb_in22k_ft_in1k",
+      "family": "Modern Convolutional Neural Network",
       "test_images": 6182,
       "num_classes": 200,
       "top1_accuracy": 86.2342284050469,
@@ -98,11 +105,13 @@
       "macro_precision": 86.58,
       "macro_recall": 86.45,
       "accuracy": 86.2342284050469,
-      "weighted_f1": null
+      "weighted_f1": 86.16952098,
+      "weighted_f1_display": 86.17
     },
     {
       "model": "EfficientNetV2_B0",
       "architecture": "tf_efficientnetv2_b0.in1k",
+      "family": "Convolutional Neural Network",
       "test_images": 6182,
       "num_classes": 200,
       "top1_accuracy": 73.24490456163055,
@@ -119,11 +128,13 @@
       "macro_precision": 73.84,
       "macro_recall": 73.71,
       "accuracy": 73.24490456163055,
-      "weighted_f1": null
+      "weighted_f1": 73.15816504,
+      "weighted_f1_display": 73.16
     },
     {
       "model": "MobileNetV3_Large",
       "architecture": "mobilenetv3_large_100",
+      "family": "Lightweight Convolutional Neural Network",
       "test_images": 6182,
       "num_classes": 200,
       "top1_accuracy": 69.44354577806536,
@@ -140,7 +151,8 @@
       "macro_precision": 70.26,
       "macro_recall": 69.97,
       "accuracy": 69.44354577806536,
-      "weighted_f1": null
+      "weighted_f1": 69.32991054,
+      "weighted_f1_display": 69.33
     }
   ],
   "statistical_significance": {

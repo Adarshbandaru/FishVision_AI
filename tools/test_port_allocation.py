@@ -21,7 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON_EXE = ROOT / ".venv" / "Scripts" / "python.exe"
 PORT_MGR = ROOT / "tools" / "port_manager.py"
-SAMPLE_IMG = ROOT / "data" / "demo_samples" / "Gold_Fish_sample.jpg"
+SAMPLE_IMG = ROOT / "sample-data" / "images" / "Abudefduf_bengalensis_sample_1.jpg"
+if not SAMPLE_IMG.exists():
+    SAMPLE_IMG = ROOT / "data" / "sample_images" / "sample_fish.jpg"
 
 def create_dummy_listener(port: int, host: str = "127.0.0.1"):
     """Creates a bound TCP socket simulating an unrelated third-party service."""

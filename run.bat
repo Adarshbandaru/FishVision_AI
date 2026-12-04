@@ -60,27 +60,31 @@ if not exist "%CHECKPOINT_DIR%" (
 )
 
 :: --------------------------------------------------------------------------
-:: PHASE 2: Validate Required Model Checkpoint Weights
+:: PHASE 2: Validate Required Model Checkpoint Weights (FishVision India 200 V2.2)
 :: --------------------------------------------------------------------------
 set "MISSING_CKPT=0"
-if not exist "%CHECKPOINT_DIR%\DINOv2_MasterBest_152.pth" (
-    echo   [MISSING CHECKPOINT] DINOv2_MasterBest_152.pth
+if not exist "%CHECKPOINT_DIR%\dinov2\best_dinov2_india200.pt" (
+    echo   [MISSING CHECKPOINT] dinov2\best_dinov2_india200.pt
     set "MISSING_CKPT=1"
 )
-if not exist "%CHECKPOINT_DIR%\ViT_B16_V2_Best_152.pth" (
-    echo   [MISSING CHECKPOINT] ViT_B16_V2_Best_152.pth
+if not exist "%CHECKPOINT_DIR%\vit_b16\best_vitb16_india200.pt" (
+    echo   [MISSING CHECKPOINT] vit_b16\best_vitb16_india200.pt
     set "MISSING_CKPT=1"
 )
-if not exist "%CHECKPOINT_DIR%\ConvNeXt_Tiny_Best_152.pth" (
-    echo   [MISSING CHECKPOINT] ConvNeXt_Tiny_Best_152.pth
+if not exist "%CHECKPOINT_DIR%\convnext_tiny\best_convnext_tiny_india200.pt" (
+    echo   [MISSING CHECKPOINT] convnext_tiny\best_convnext_tiny_india200.pt
     set "MISSING_CKPT=1"
 )
-if not exist "%CHECKPOINT_DIR%\Swin_Tiny_Best_152.pth" (
-    echo   [MISSING CHECKPOINT] Swin_Tiny_Best_152.pth
+if not exist "%CHECKPOINT_DIR%\swin_tiny\best_swin_tiny_india200.pt" (
+    echo   [MISSING CHECKPOINT] swin_tiny\best_swin_tiny_india200.pt
     set "MISSING_CKPT=1"
 )
-if not exist "%CHECKPOINT_DIR%\MobileNetV3_Best_152.pth" (
-    echo   [MISSING CHECKPOINT] MobileNetV3_Best_152.pth
+if not exist "%CHECKPOINT_DIR%\efficientnetv2_b0\best_efficientnetv2_b0_india200.pt" (
+    echo   [MISSING CHECKPOINT] efficientnetv2_b0\best_efficientnetv2_b0_india200.pt
+    set "MISSING_CKPT=1"
+)
+if not exist "%CHECKPOINT_DIR%\mobilenetv3_large\best_mobilenetv3_large_india200.pt" (
+    echo   [MISSING CHECKPOINT] mobilenetv3_large\best_mobilenetv3_large_india200.pt
     set "MISSING_CKPT=1"
 )
 

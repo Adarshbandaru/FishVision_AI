@@ -3,7 +3,9 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sample_path = ROOT / "data" / "demo_samples" / "Gold_Fish_sample.jpg"
+sample_path = ROOT / "sample-data" / "images" / "Abudefduf_bengalensis_sample_1.jpg"
+if not sample_path.exists():
+    sample_path = ROOT / "data" / "sample_images" / "sample_fish.jpg"
 url = "http://127.0.0.1:8000/predict"
 
 with open(sample_path, "rb") as f:

@@ -87,9 +87,9 @@ export const MethodologyPage: React.FC = () => {
           <div className="p-4 rounded-xl bg-surface-container/40 border border-primary/40 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-sm">DINOv2 (ViT-B/14 with Registers)</span>
-                <span className="text-[10px] font-mono bg-primary text-background font-bold px-1.5 py-0.5 rounded">
-                  92.12% SOTA Peak
+                <span className="font-bold text-white text-sm">DINOv2 — Self-Supervised Vision Transformer</span>
+                <span className="text-[10px] font-mono bg-primary text-background font-bold px-2 py-0.5 rounded shadow">
+                  Top-1: 92.12% | Weighted F1: 92.10%
                 </span>
               </div>
               <span className="text-xs font-mono text-muted">224x224 Res • 86M Params</span>
@@ -106,9 +106,9 @@ export const MethodologyPage: React.FC = () => {
           <div className="p-4 rounded-xl bg-surface-container/40 border border-surface-highest space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-sm">ViT-B/16 (Supervised Patch-16)</span>
-                <span className="text-[10px] font-mono bg-secondary/20 text-secondary border border-secondary/30 px-1.5 py-0.5 rounded">
-                  88.43% Accuracy
+                <span className="font-bold text-white text-sm">ViT-B/16 — Vision Transformer</span>
+                <span className="text-[10px] font-mono bg-secondary/20 text-secondary border border-secondary/30 px-2 py-0.5 rounded">
+                  Top-1: 88.43% | Weighted F1: 88.39%
                 </span>
               </div>
               <span className="text-xs font-mono text-muted">224x224 Res • 86M Params</span>
@@ -124,9 +124,9 @@ export const MethodologyPage: React.FC = () => {
           <div className="p-4 rounded-xl bg-surface-container/40 border border-surface-highest space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-sm">Swin Tiny (Shifted Window ViT)</span>
-                <span className="text-[10px] font-mono bg-secondary/20 text-secondary border border-secondary/30 px-1.5 py-0.5 rounded">
-                  86.69% Accuracy
+                <span className="font-bold text-white text-sm">Swin Tiny — Hierarchical Windowed Vision Transformer</span>
+                <span className="text-[10px] font-mono bg-secondary/20 text-secondary border border-secondary/30 px-2 py-0.5 rounded">
+                  Top-1: 86.69% | Weighted F1: 86.65%
                 </span>
               </div>
               <span className="text-xs font-mono text-muted">224x224 Res • 28M Params</span>
@@ -141,9 +141,9 @@ export const MethodologyPage: React.FC = () => {
           <div className="p-4 rounded-xl bg-surface-container/40 border border-surface-highest space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-sm">ConvNeXt Tiny</span>
-                <span className="text-[10px] font-mono bg-secondary/20 text-secondary border border-secondary/30 px-1.5 py-0.5 rounded">
-                  86.23% Accuracy
+                <span className="font-bold text-white text-sm">ConvNeXt Tiny — Modern Convolutional Neural Network</span>
+                <span className="text-[10px] font-mono bg-secondary/20 text-secondary border border-secondary/30 px-2 py-0.5 rounded">
+                  Top-1: 86.23% | Weighted F1: 86.17%
                 </span>
               </div>
               <span className="text-xs font-mono text-muted">224x224 Res • 28M Params</span>
@@ -159,9 +159,9 @@ export const MethodologyPage: React.FC = () => {
           <div className="p-4 rounded-xl bg-surface-container/40 border border-surface-highest space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-sm">EfficientNetV2-B0</span>
-                <span className="text-[10px] font-mono bg-secondary/20 text-secondary border border-secondary/30 px-1.5 py-0.5 rounded">
-                  73.24% Accuracy
+                <span className="font-bold text-white text-sm">EfficientNetV2-B0 — Convolutional Neural Network</span>
+                <span className="text-[10px] font-mono bg-secondary/20 text-secondary border border-secondary/30 px-2 py-0.5 rounded">
+                  Top-1: 73.24% | Weighted F1: 73.16%
                 </span>
               </div>
               <span className="text-xs font-mono text-muted">224x224 Res • 7.1M Params</span>
@@ -176,9 +176,9 @@ export const MethodologyPage: React.FC = () => {
           <div className="p-4 rounded-xl bg-surface-container/40 border border-surface-highest space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-sm">MobileNetV3 Large</span>
-                <span className="text-[10px] font-mono bg-surface-highest text-muted px-1.5 py-0.5 rounded">
-                  69.44% Accuracy
+                <span className="font-bold text-white text-sm">MobileNetV3-Large — Lightweight Convolutional Neural Network</span>
+                <span className="text-[10px] font-mono bg-surface-highest text-muted px-2 py-0.5 rounded">
+                  Top-1: 69.44% | Weighted F1: 69.33%
                 </span>
               </div>
               <span className="text-xs font-mono text-muted">224x224 Res • 5.4M Params</span>

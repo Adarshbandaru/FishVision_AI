@@ -1,4 +1,7 @@
 import os
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 import json
 from pathlib import Path
 from dotenv import load_dotenv
@@ -7,7 +10,8 @@ load_dotenv()
 
 ROOT = Path(__file__).parent.parent
 HF_TOKEN = os.getenv("HF_TOKEN", "")
-HF_REPO_ID = os.getenv("HF_REPO_ID", "bandaruadarsh/fishvision-final-experiment")
+HF_REPO_ID = os.getenv("HF_REPO_ID", "bandaruadarsh/FishVision-V2-Backup")
+HF_DATASET_REPO_ID = os.getenv("HF_DATASET_REPO_ID", "bandaruadarsh/FishVision-India-200-V2.2")
 DEVICE = "cpu"
 
 _cfg_path = ROOT / "models" / "model_config.json"

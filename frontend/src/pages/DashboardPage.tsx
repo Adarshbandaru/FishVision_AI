@@ -255,6 +255,12 @@ export const DashboardPage: React.FC = () => {
                   <span>Macro F1:</span>
                   <span className="text-on-surface">{m.macro_f1.toFixed(2)}%</span>
                 </div>
+                {m.weighted_f1 && (
+                  <div className="flex justify-between text-muted">
+                    <span>Weighted F1:</span>
+                    <span className="text-secondary font-semibold">{m.weighted_f1.toFixed(2)}%</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-muted">
                   <span>Precision:</span>
                   <span className="text-on-surface">{m.macro_precision.toFixed(2)}%</span>
